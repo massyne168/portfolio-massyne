@@ -559,6 +559,7 @@
     updatePalettePreview(form);
     updateBackgroundControls(form);
     updateBackgroundPreview(form);
+    if (window.MASSYNE_STUDIO_THEME_UI) window.MASSYNE_STUDIO_THEME_UI.mount(contentRoot);
   }
 
   function updateBackgroundControls(form) {
