@@ -8,8 +8,10 @@
 /* 1. Stage Foundation: Generous breathing room, centered alignment, transparent obsidian */
 @media (min-width: 851px) {
   body.section-view-ready #top > #work {
-    padding-left: clamp(68px, 6vw, 96px) !important;
-    padding-right: clamp(24px, 4vw, 48px) !important;
+    /* Symmetric inset: equal left/right padding keeps the whole session
+       centred in the viewport. The value stays wider than the 52px fixed
+       section rail, so the content never sits underneath it. */
+    padding-inline: clamp(68px, 6vw, 96px) !important;
     box-sizing: border-box !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
@@ -185,7 +187,7 @@
 /* 2. Razor-Thin Curved Orbital Degree Scales (Top and Bottom) */
 .orbital-compass {
   position: relative;
-  width: min(1040px, 94vw);
+  width: min(1040px, 100%);
   margin: 0 auto;
   pointer-events: none;
   user-select: none;
@@ -635,7 +637,7 @@ html[data-theme] #work .project-grid[data-view="3d"].carousel-ready > .project::
     perspective: 850px;
   }
   .orbital-compass {
-    width: 96vw;
+    width: 100%;
   }
   .orbital-compass-top {
     margin-bottom: -10px;
@@ -645,7 +647,7 @@ html[data-theme] #work .project-grid[data-view="3d"].carousel-ready > .project::
     margin-bottom: 6px;
   }
   .orbital-scrubber {
-    width: 88vw;
+    width: 100%;
     margin-top: 16px;
   }
   .carousel-controls {
