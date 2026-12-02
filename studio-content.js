@@ -1484,15 +1484,16 @@ window.MASSYNE_STUDIO_CONTENT = {
       "title": "Beauty in Pain",
       "category": "New artwork",
       "year": "2026",
-      "image": "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/studio-uploads/2026/12/219aa15c-3ce5-4e79-b2b3-81a34af76d45-design-works.jpg",
-      "preview": "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/studio-uploads/2026/12/219aa15c-3ce5-4e79-b2b3-81a34af76d45-design-works.jpg",
+      "image": "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/studio-uploads/2026/12/cd5bf980-8455-4b56-a27f-07a059e6c0c2-design-works.jpg",
+      "preview": "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/studio-uploads/2026/12/cd5bf980-8455-4b56-a27f-07a059e6c0c2-design-works.jpg",
       "focus": "Original artwork",
       "summary": "Beauty in Pain poster: a rose covered in thorns and barbed wire against a blush background",
       "concept": "A standalone artwork preserved from the existing selected-work gallery.",
       "direction": "Presented in its original form without adding production or client claims.",
       "number": "24",
       "gallery": [
-        "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/images/curated/beauty-in-pain.jpg"
+        "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/images/curated/beauty-in-pain.jpg",
+        "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/studio-uploads/2026/12/636b194b-4ee2-4ba3-9960-42e0dda83200-design-works.jpg"
       ],
       "details": [],
       "staticPage": false
