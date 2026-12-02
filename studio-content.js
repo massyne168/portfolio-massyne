@@ -1466,8 +1466,8 @@ window.MASSYNE_STUDIO_CONTENT = {
       "title": "Two Souls",
       "category": "New artwork",
       "year": "2026",
-      "image": "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/studio-uploads/2026/12/5cc202bc-7367-4497-b4a9-d68c16296e54-design-works1.jpg",
-      "preview": "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/studio-uploads/2026/12/5cc202bc-7367-4497-b4a9-d68c16296e54-design-works1.jpg",
+      "image": "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/images/curated/two-souls.jpg",
+      "preview": "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/images/curated/two-souls.jpg",
       "focus": "Original artwork",
       "summary": "Two Souls poster: a blindfolded couple beneath a white horse, surrounded by red roses",
       "concept": "A standalone artwork preserved from the existing selected-work gallery.",
@@ -1484,16 +1484,15 @@ window.MASSYNE_STUDIO_CONTENT = {
       "title": "Beauty in Pain",
       "category": "New artwork",
       "year": "2026",
-      "image": "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/images/curated/beauty-in-pain.jpg",
-      "preview": "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/images/curated/beauty-in-pain.jpg",
+      "image": "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/studio-uploads/2026/12/661da608-e2ff-4c00-bf24-18a0c684e8b8-design-works.jpg",
+      "preview": "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/studio-uploads/2026/12/661da608-e2ff-4c00-bf24-18a0c684e8b8-design-works.jpg",
       "focus": "Original artwork",
       "summary": "Beauty in Pain poster: a rose covered in thorns and barbed wire against a blush background",
       "concept": "A standalone artwork preserved from the existing selected-work gallery.",
       "direction": "Presented in its original form without adding production or client claims.",
       "number": "24",
       "gallery": [
-        "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/images/curated/beauty-in-pain.jpg",
-        "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/studio-uploads/2026/12/ce07a354-87c0-49ad-a7ea-a4931f5a70f7-design-works.jpg"
+        "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/images/curated/beauty-in-pain.jpg"
       ],
       "details": [],
       "staticPage": false
