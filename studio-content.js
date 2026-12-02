@@ -1492,7 +1492,8 @@ window.MASSYNE_STUDIO_CONTENT = {
       "direction": "Presented in its original form without adding production or client claims.",
       "number": "24",
       "gallery": [
-        "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/images/curated/beauty-in-pain.jpg"
+        "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/images/curated/beauty-in-pain.jpg",
+        "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/studio-uploads/2026/12/ce07a354-87c0-49ad-a7ea-a4931f5a70f7-design-works.jpg"
       ],
       "details": [],
       "staticPage": false
