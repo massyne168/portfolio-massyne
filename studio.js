@@ -29,7 +29,8 @@
     services: "Services",
     profile: "Studio profile",
     appearance: "Site appearance",
-    "work-access": "Work session access"
+    "work-access": "Work session access",
+    maintenance: "Global maintenance"
   };
   const contentRoot = document.getElementById("studio-content");
   const dialog = document.getElementById("editor-dialog");
@@ -734,6 +735,7 @@
     else if (activePage === "profile") renderProfile();
     else if (activePage === "appearance") renderAppearance();
     else if (activePage === "work-access") renderWorkAccess();
+    else if (activePage === "maintenance") renderMaintenance();
     else renderCollectionPage(activePage);
   }
 
@@ -1207,6 +1209,16 @@
     if (window.MASSYNE_WORK_ACCESS_STUDIO) window.MASSYNE_WORK_ACCESS_STUDIO.render(contentRoot);
   }
 
+  function renderMaintenance() {
+    if (window.MASSYNE_STUDIO_MAINTENANCE) window.MASSYNE_STUDIO_MAINTENANCE.render(contentRoot);
+  }
+
+  function handleMaintenanceAction(button) {
+    return window.MASSYNE_STUDIO_MAINTENANCE
+      ? window.MASSYNE_STUDIO_MAINTENANCE.action(button) === true
+      : false;
+  }
+
   function handleWorkAccessAction(button) {
     return window.MASSYNE_WORK_ACCESS_STUDIO
       ? window.MASSYNE_WORK_ACCESS_STUDIO.action(button) === true
@@ -1222,6 +1234,7 @@
   function handleAction(button) {
     const action = button.dataset.action;
     if (String(action || "").startsWith("wa-") && handleWorkAccessAction(button)) return;
+    if (String(action || "").startsWith("mt-") && handleMaintenanceAction(button)) return;
     const page = button.dataset.collection;
     const id = button.dataset.id;
     if (action === "export") return exportPackage();

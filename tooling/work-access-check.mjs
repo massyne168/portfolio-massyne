@@ -42,9 +42,12 @@ const request = (method, body = {}, headers = {}) => ({
 });
 
 /* ---------- gate endpoint ---------- */
+/* The published config can legitimately be enabled or disabled; force OFF for
+   this block so the check never depends on what is currently published. */
+WORK_ACCESS.enabled = false;
 let res = mockResponse();
 workAccess(request("GET", {}, {}), res);
-check("GET reports disabled config", res.statusCode === 200 && res.payload.enabled === WORK_ACCESS.enabled, JSON.stringify(res.payload));
+check("GET reports disabled config", res.statusCode === 200 && res.payload.enabled === false, JSON.stringify(res.payload));
 
 res = mockResponse();
 workAccess(request("POST", { code: "nope" }), res);

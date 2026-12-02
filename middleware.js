@@ -1,30 +1,79 @@
-/* MASSYNE — edge gate for the private WORK session.
-   Reads the Studio-published work-access-config.mjs at build time, so
-   activating or deactivating access in Studio takes effect on the next
-   deployment without touching this file. Access is enforced here, on the
-   server, never with client-side visibility tricks. */
+/* MASSYNE — edge gate.
+
+   Two server-enforced gates live here, evaluated in this order:
+
+   1. GLOBAL MAINTENANCE. The state is read at request time from the R2 object
+      that Studio writes, so the switch takes effect within seconds and needs
+      no environment change or redeploy. STUDIO stays reachable (it carries its
+      own session), the maintenance page stays reachable, and public APIs
+      answer 503 instead of leaking data.
+   2. WORK SESSION. The Studio-published work-access config decides whether the
+      private WORK entry is on; it is enforced here, never with client-side
+      visibility tricks.
+
+   The decision rules themselves live in maintenance.js so they can be tested
+   without a deployment. */
 
 import { WORK_ACCESS } from "./work-access-config.mjs";
-
-const MAINTENANCE_COOKIE = "massyne_maintenance_session";
-const WORK_COOKIE = "massyne_work_session";
-const GATE_PATH = "/preview.html";
+import {
+  MAINTENANCE_COOKIE,
+  STATE_CACHE_MS,
+  STATE_KEY,
+  WORK_COOKIE,
+  envMaintenanceDefault,
+  evaluateRequest,
+  isAdminPath,
+  isMaintenancePagePath,
+  isStaticAssetPath,
+  normalizeState,
+  parseCookies
+} from "./maintenance.js";
 
 export const config = {
-  matcher: ["/", "/index.html", "/maintenance", "/maintenance.html", "/projects/:path*"]
+  matcher: ["/((?!_vercel).*)"]
 };
 
-function parseCookies(cookieHeader) {
-  const cookies = {};
-  if (!cookieHeader) return cookies;
-  for (const part of cookieHeader.split(";")) {
-    const idx = part.indexOf("=");
-    if (idx === -1) continue;
-    const key = part.slice(0, idx).trim();
-    const val = part.slice(idx + 1).trim();
-    if (key) cookies[key] = val;
+let stateCache = { at: 0, value: null };
+
+function stateObjectUrl() {
+  const base = String(process.env.MASSYNE_R2_PUBLIC_URL || "").trim().replace(/\/+$/, "");
+  return base ? base + "/" + STATE_KEY : "";
+}
+
+/* Short in-isolate cache: keeps R2 traffic tiny while staying responsive, so a
+   Studio toggle is visible on the site within a few seconds. */
+async function currentMaintenanceState() {
+  const now = Date.now();
+  if (stateCache.value && now - stateCache.at < STATE_CACHE_MS) {
+    return stateCache.value;
   }
-  return cookies;
+  const fallback = { maintenance: envMaintenanceDefault(process.env), source: "env-default" };
+  const url = stateObjectUrl();
+  let value = null;
+
+  if (url) {
+    try {
+      const response = await fetch(url + "?ts=" + now, {
+        headers: { "cache-control": "no-cache", pragma: "no-cache" }
+      });
+      if (response.ok) {
+        const parsed = normalizeState(await response.text());
+        if (parsed.valid) {
+          value = { maintenance: parsed.maintenance, source: "studio", updatedAt: parsed.updatedAt };
+        }
+      }
+    } catch (_) {
+      /* Handled below: keep the last known Studio state. */
+    }
+  }
+
+  if (!value) {
+    /* Never let a transient store error silently open a closed site. */
+    value = stateCache.value && stateCache.value.source === "studio" ? stateCache.value : fallback;
+  }
+
+  stateCache = { at: now, value };
+  return value;
 }
 
 function timingSafeEqualHex(a, b) {
@@ -43,7 +92,7 @@ async function isValidSession(cookieHeader, secret, cookieName) {
   const raw = parseCookies(cookieHeader)[cookieName];
   if (!raw) return false;
 
-  const parts = raw.split(".");
+  const parts = String(raw).split(".");
   if (parts.length !== 2) return false;
 
   const [expires, signature] = parts;
@@ -71,59 +120,104 @@ async function isValidSession(cookieHeader, secret, cookieName) {
   return timingSafeEqualHex(signature.toLowerCase(), expectedHex);
 }
 
+function maintenanceSecret() {
+  return String(process.env.MASSYNE_MAINTENANCE_PASSWORD || "").trim();
+}
+
 function workAccessSecret() {
   const dedicated = String(process.env.MASSYNE_WORK_ACCESS_CODE || "").trim();
   if (dedicated.length >= 4) return dedicated;
   return String(process.env.MASSYNE_MAINTENANCE_PASSWORD || "").trim();
 }
 
-/* Fail closed: an enabled gate with no code configured still blocks the site
-   and shows the gate, instead of silently exposing the portfolio. */
-function workAccessEnabled() {
-  return Boolean(WORK_ACCESS && WORK_ACCESS.enabled === true);
-}
-
-function passThrough(cacheable) {
+function passThrough(extra) {
   return new Response(null, {
-    headers: cacheable
-      ? { "x-middleware-next": "1" }
-      : { "x-middleware-next": "1", "Cache-Control": "no-store, no-cache, must-revalidate" }
+    headers: Object.assign(
+      { "x-middleware-next": "1", "Cache-Control": "no-store, no-cache, must-revalidate" },
+      extra || {}
+    )
   });
 }
 
-export default async function middleware(request) {
-  const maintenanceEnabled =
-    String(process.env.MAINTENANCE_MODE || "").trim().toLowerCase() === "true";
-  const workEnabled = workAccessEnabled();
+/* Public, secret-free diagnostics: which state the gate used for this request.
+   Handy for confirming the runtime store is being read instead of a default. */
+function stateHeaders(state) {
+  return {
+    "x-massyne-maintenance": state.maintenance ? "on" : "off",
+    "x-massyne-maintenance-source": state.source || "unknown"
+  };
+}
 
-  if (!maintenanceEnabled && !workEnabled) {
-    return passThrough(false);
+export default async function middleware(request) {
+  const url = new URL(request.url);
+  const pathname = url.pathname;
+  const method = request.method || "GET";
+
+  /* Studio surfaces, the maintenance page and static assets are never gated:
+     the first two carry their own protection, the last one is what renders
+     those pages. */
+  if (isAdminPath(pathname) || isMaintenancePagePath(pathname) || isStaticAssetPath(pathname)) {
+    return passThrough();
+  }
+
+  const state = await currentMaintenanceState();
+  const diagnostics = stateHeaders(state);
+  const workEnabled = Boolean(WORK_ACCESS && WORK_ACCESS.enabled === true);
+  if (!state.maintenance && !workEnabled) {
+    return passThrough(diagnostics);
   }
 
   const cookieHeader = request.headers.get("cookie") || "";
+  const cookies = parseCookies(cookieHeader);
+  let maintenanceSession = false;
+  let workSession = false;
 
-  if (maintenanceEnabled) {
-    const secret = String(process.env.MASSYNE_MAINTENANCE_PASSWORD || "").trim();
-    if (await isValidSession(cookieHeader, secret, MAINTENANCE_COOKIE)) {
-      return passThrough(false);
-    }
+  if (state.maintenance && cookies[MAINTENANCE_COOKIE]) {
+    maintenanceSession = await isValidSession(cookieHeader, maintenanceSecret(), MAINTENANCE_COOKIE);
+  }
+  if (!state.maintenance && workEnabled && cookies[WORK_COOKIE]) {
+    workSession = await isValidSession(cookieHeader, workAccessSecret(), WORK_COOKIE);
   }
 
-  if (workEnabled && await isValidSession(cookieHeader, workAccessSecret(), WORK_COOKIE)) {
-    return passThrough(false);
+  const verdict = evaluateRequest({
+    pathname,
+    method,
+    maintenance: state.maintenance,
+    workEnabled,
+    maintenanceSession,
+    workSession
+  });
+
+  if (verdict.decision === "allow") {
+    return passThrough(diagnostics);
   }
 
-  const target = new URL(GATE_PATH, request.url);
-  const requested = new URL(request.url);
-  /* Remember where the visitor was heading so the gate can return them there. */
-  if (requested.pathname !== GATE_PATH) {
-    target.searchParams.set("next", requested.pathname + requested.search);
+  if (verdict.decision === "block-api") {
+    return new Response(JSON.stringify(verdict.body), {
+      status: 503,
+      headers: Object.assign(
+        {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": "no-store, no-cache, must-revalidate",
+          "retry-after": "3600"
+        },
+        diagnostics
+      )
+    });
+  }
+
+  const target = new URL(verdict.page, request.url);
+  if (verdict.next) {
+    target.searchParams.set("next", verdict.next);
   }
   return new Response(null, {
     status: 307,
-    headers: {
-      Location: target.toString(),
-      "Cache-Control": "no-store, no-cache, must-revalidate"
-    }
+    headers: Object.assign(
+      {
+        Location: target.toString(),
+        "Cache-Control": "no-store, no-cache, must-revalidate"
+      },
+      diagnostics
+    )
   });
 }

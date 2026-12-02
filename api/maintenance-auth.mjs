@@ -1,4 +1,6 @@
 import { createHmac, timingSafeEqual, randomBytes } from "node:crypto";
+import { envMaintenanceDefault } from "../maintenance.js";
+import { readStateObject, r2Config } from "./_r2.mjs";
 
 const COOKIE_NAME = "massyne_maintenance_session";
 const SESSION_SECONDS = 24 * 60 * 60; // 24 hours
@@ -98,7 +100,13 @@ export default async function handler(req, res) {
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
 
   const code = String(process.env.MASSYNE_MAINTENANCE_PASSWORD || "").trim();
-  const maintenanceEnabled = String(process.env.MAINTENANCE_MODE || "").trim().toLowerCase() === "true";
+  /* Same source of truth as the gate: the Studio-managed state object, with the
+     environment variable only as the initial default. Keeping both in sync is
+     what stops the maintenance page and the middleware fighting each other. */
+  const stateRead = await readStateObject(r2Config());
+  const maintenanceEnabled = stateRead.valid
+    ? stateRead.state.maintenance === true
+    : envMaintenanceDefault(process.env);
   const configured = code.length >= 4;
 
   // If maintenance mode is disabled, allow all requests
