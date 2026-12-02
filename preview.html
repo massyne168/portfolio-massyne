@@ -420,13 +420,15 @@
       .status-dot, .shatter-halo-btn::before { animation: none !important; }
     }
   </style>
+  <link rel="stylesheet" href="work-access.css">
 </head>
 <body>
   <main class="preview-shell" role="main">
     <article class="glass-card" id="glassCard">
-      <div class="logo-wrap">
+      <div class="logo-wrap" id="waLogoWrap">
         <img
           class="logo-img"
+          id="waLogo"
           src="https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/images/optimized/flame-metal-logo-480.webp"
           alt="MASSYNE logo"
           width="112"
@@ -437,12 +439,14 @@
 
       <div class="status-badge">
         <span class="status-dot" aria-hidden="true"></span>
-        PRIVATE PREVIEW
+        <span data-wa-text="eyebrow">PRIVATE WORK SESSION / 01</span>
       </div>
 
-      <h1 class="headline">OWNER ACCESS<em>Authentication Required.</em></h1>
+      <h1 class="headline"><span data-wa-text="title">Selected work,</span><em data-wa-text="titleEmphasis">shared privately.</em></h1>
+      <p class="wa-description" data-wa-text="description">Enter the access code you were given to open the MASSYNE work session.</p>
 
       <form class="auth-form" id="authForm" novalidate>
+        <label class="wa-label" for="password" data-wa-text="label">Access code</label>
         <div class="input-wrapper">
           <input
             type="password"
@@ -477,10 +481,15 @@
         <div class="error-msg" id="errorMsg" role="alert" aria-live="polite"></div>
       </form>
 
-      <footer class="footer-note">MASSYNE — CREATIVE PORTFOLIO</footer>
+      <p class="wa-instructions" data-wa-text="instructions">Codes are issued per review and expire with the session.</p>
+      <p class="wa-status" id="waStatus" role="status" aria-live="polite" hidden></p>
+      <button class="wa-logout" id="waLogout" type="button" hidden>Sign out of this session</button>
+
+      <footer class="footer-note"><span data-wa-text="footer">MASSYNE · PRIVATE REVIEW</span></footer>
     </article>
   </main>
 
+  <script src="work-access.js" defer></script>
   <script>
     (() => {
       const card = document.getElementById('glassCard');
@@ -634,8 +643,16 @@
       };
     })();
 
+    /* Lets work-access.js drive the canvas button label from the published config. */
+    window.__waSetButtonLabel = label => shatterButton.setLabel(label);
+
     (() => {
-      const API_ENDPOINT = '/api/maintenance-auth';
+      const API_ENDPOINT = '/api/work-access';
+      const MESSAGES = () => (window.__waMessages || {});
+      const NEXT_TARGET = (() => {
+        const next = new URLSearchParams(location.search).get('next') || '/';
+        return /^\/(?!\/)[^\s<>"']*$/.test(next) ? next : '/';
+      })();
       const glassCard = document.getElementById('glassCard');
       const authForm = document.getElementById('authForm');
       const passwordInput = document.getElementById('password');
@@ -667,7 +684,7 @@
         submitBtn.disabled = loading;
         passwordInput.disabled = loading;
         toggleBtn.disabled = loading;
-        shatterButton.setLabel(loading ? 'VERIFYING' : 'UNLOCK');
+        shatterButton.setLabel(loading ? 'VERIFYING' : (MESSAGES().buttonLabel || 'UNLOCK'));
       }
 
       toggleBtn.addEventListener('click', () => {
@@ -687,7 +704,7 @@
         if (submitting) return;
         const password = passwordInput.value.trim();
         if (!password) {
-          setError('ENTER ACCESS CODE');
+          setError(MESSAGES().empty || 'Enter your access code.');
           return;
         }
 
@@ -700,18 +717,20 @@
             credentials: 'same-origin',
             cache: 'no-store',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ password })
+            body: JSON.stringify({ code: password })
           });
           const data = await res.json().catch(() => ({}));
 
           if (!res.ok || !data.authenticated) {
-            throw new Error(data.message || 'ACCESS DENIED');
+            throw new Error(res.status === 429
+              ? (MESSAGES().locked || data.message || 'Too many attempts.')
+              : (data.message || MESSAGES().invalid || 'ACCESS DENIED'));
           }
 
           shatterButton.setLabel('GRANTED');
           document.body.classList.add('unlocking');
           setTimeout(() => {
-            window.location.replace('/');
+            window.location.replace(NEXT_TARGET);
           }, 600);
         } catch (err) {
           setLoading(false);
@@ -726,8 +745,24 @@
       })
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
-          if (data && (!data.maintenance || data.authenticated)) {
-            window.location.replace('/');
+          if (data && data.enabled === false) {
+            const status = document.getElementById('waStatus');
+            if (status) {
+              status.hidden = false;
+              status.textContent = MESSAGES().disabled || 'The private work session is open to everyone right now.';
+            }
+            return;
+          }
+          if (data && data.configured === false) {
+            const status = document.getElementById('waStatus');
+            if (status) {
+              status.hidden = false;
+              status.textContent = MESSAGES().unconfigured || 'Work session access is not configured yet.';
+            }
+            return;
+          }
+          if (data && data.authenticated) {
+            window.location.replace(NEXT_TARGET);
             return;
           }
           passwordInput.focus();

@@ -1,8 +1,8 @@
 import { isStudioSessionAuthenticated } from "./studio-access.mjs";
 import { getStudioBranch, assertStudioWriteAllowed } from "./_studio-branch.mjs";
+import { createCommit, githubRequest, originAllowed } from "./_github-commit.mjs";
 
 const REPOSITORY = "massyne168/portfolio-massyne";
-const GITHUB_API = "https://api.github.com";
 const MAX_CONTENT_BYTES = 1_000_000;
 const DEFAULT_SITE_COLORS = Object.freeze({ accent: "#990011", light: "#FCF6F5" });
 
@@ -93,18 +93,6 @@ function readBody(req) {
   return {};
 }
 
-function originAllowed(req) {
-  const headers = req.headers || {};
-  const origin = String(headers.origin || "");
-  const host = String(headers.host || "");
-  if (!origin || !host) return true;
-  try {
-    return new URL(origin).host.toLowerCase() === host.toLowerCase();
-  } catch (_) {
-    return false;
-  }
-}
-
 function buildFiles(source) {
   const content = normalizedContent(source);
   const contentJson = JSON.stringify(content, null, 2) + "\n";
@@ -119,26 +107,6 @@ function buildFiles(source) {
     { path: "site-theme.css", content: paletteStyles(content.site.colors) },
     { path: "site-theme.json", content: JSON.stringify({ colors: content.site.colors, background: content.site.background }, null, 2) + "\n" }
   ];
-}
-
-async function githubRequest(token, path, options = {}) {
-  const response = await fetch(GITHUB_API + path, {
-    ...options,
-    headers: {
-      Accept: "application/vnd.github+json",
-      Authorization: "Bearer " + token,
-      "X-GitHub-Api-Version": "2022-11-28",
-      "Content-Type": "application/json",
-      ...(options.headers || {})
-    }
-  });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const error = new Error(body.message || "GitHub returned " + response.status + ".");
-    error.status = response.status;
-    throw error;
-  }
-  return body;
 }
 
 async function connectionStatus(res, token) {
@@ -179,37 +147,6 @@ function validateContent(content) {
   return ["projects", "archive", "motion", "services"].every(key => Array.isArray(content[key]));
 }
 
-async function createCommit(token, files, branch) {
-  const ref = await githubRequest(token, "/repos/" + REPOSITORY + "/git/ref/heads/" + branch);
-  const parent = ref.object?.sha;
-  if (!parent) throw new Error("GitHub could not read the " + branch + " branch.");
-  const current = await githubRequest(token, "/repos/" + REPOSITORY + "/git/commits/" + parent);
-  const blobs = await Promise.all(files.map(async file => {
-    const blob = await githubRequest(token, "/repos/" + REPOSITORY + "/git/blobs", {
-      method: "POST",
-      body: JSON.stringify({ content: file.content, encoding: "utf-8" })
-    });
-    return { path: file.path, mode: "100644", type: "blob", sha: blob.sha };
-  }));
-  const tree = await githubRequest(token, "/repos/" + REPOSITORY + "/git/trees", {
-    method: "POST",
-    body: JSON.stringify({ base_tree: current.tree.sha, tree: blobs })
-  });
-  const commit = await githubRequest(token, "/repos/" + REPOSITORY + "/git/commits", {
-    method: "POST",
-    body: JSON.stringify({
-      message: "Update portfolio content from MASSYNE Studio",
-      tree: tree.sha,
-      parents: [parent]
-    })
-  });
-  await githubRequest(token, "/repos/" + REPOSITORY + "/git/refs/heads/" + branch, {
-    method: "PATCH",
-    body: JSON.stringify({ sha: commit.sha, force: false })
-  });
-  return commit.sha;
-}
-
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store, max-age=0");
   res.setHeader("Pragma", "no-cache");
@@ -246,7 +183,12 @@ export default async function handler(req, res) {
   }
 
   try {
-    const commit = await createCommit(token, buildFiles(content), targetBranch);
+    const commit = await createCommit(token, {
+      repository: REPOSITORY,
+      branch: targetBranch,
+      files: buildFiles(content),
+      message: "Update portfolio content from MASSYNE Studio"
+    });
     return send(res, 200, { ok: true, commit });
   } catch (error) {
     if (error.status === 409 || error.status === 422) {

@@ -1,0 +1,286 @@
+/* MASSYNE — WORK session access gate styling.
+   Shared by the real gate (preview.html) and the Studio live preview, so the
+   preview is literally the same markup and CSS visitors get. Every value is a
+   CSS variable filled from work-access.json; nothing here is hardcoded design. */
+
+:root {
+  --wa-primary: #c81024;
+  --wa-secondary: #7f011f;
+  --wa-bg: #050608;
+  --wa-text: #f5ebd0;
+  --wa-accent: #e84d5a;
+  --wa-button-bg: #c81024;
+  --wa-button-text: #ffffff;
+  --wa-border: #ffffff2e;
+  --wa-hover: #e84d5a;
+  --wa-active: #990011;
+  --wa-font-family: "Space Grotesk";
+  --wa-font-size: 16px;
+  --wa-title-size: 44px;
+  --wa-font-weight: 500;
+  --wa-radius: 34px;
+  --wa-button-width: 260px;
+  --wa-button-height: 56px;
+  --wa-spacing: 24px;
+  --wa-logo-size: 92px;
+  --wa-logo-spacing: 18px;
+  --wa-align: center;
+  --wa-shadow: 0 28px 80px rgba(0, 0, 0, 0.68), 0 0 85px rgba(127, 1, 31, 0.26);
+}
+
+/* The gate page remaps its own palette to the published configuration. */
+body.wa-gate {
+  --ink: var(--wa-bg);
+  --paper: var(--wa-text);
+  --red: var(--wa-primary);
+  --red-bright: var(--wa-accent);
+  --red-dim: var(--wa-secondary);
+  --glass-radius: var(--wa-radius);
+  --glass-border: var(--wa-border);
+  --glass-border-bright: var(--wa-hover);
+  --glass-shadow: var(--wa-shadow);
+  --focus: var(--wa-accent);
+  --font-body: var(--wa-font-family), "Manrope", system-ui, sans-serif;
+  --font-display: var(--wa-font-family), "Syne", system-ui, sans-serif;
+  background: var(--wa-bg);
+  color: var(--wa-text);
+  font-size: var(--wa-font-size);
+}
+
+body.wa-gate .glass-card,
+.wa-preview .glass-card {
+  border-radius: var(--wa-radius);
+  color: var(--wa-text);
+  gap: var(--wa-spacing);
+}
+
+body.wa-gate .headline,
+.wa-preview .headline {
+  font-size: min(var(--wa-title-size), 8.6vw);
+  font-weight: var(--wa-font-weight);
+  color: var(--wa-text);
+}
+
+body.wa-gate .headline em,
+.wa-preview .headline em {
+  color: var(--wa-accent);
+}
+
+/* Logo */
+body.wa-gate #waLogo,
+.wa-preview .wa-logo {
+  width: auto;
+  height: var(--wa-logo-size);
+  max-width: 100%;
+  object-fit: contain;
+  margin-block: calc(var(--wa-logo-spacing) / 2);
+}
+
+.wa-preview .wa-logo {
+  display: block;
+}
+
+body.wa-gate #waLogo[hidden],
+.wa-preview .wa-logo[hidden] {
+  display: none;
+}
+
+/* Text blocks added by the manager */
+body.wa-gate .wa-description,
+.wa-preview .wa-description {
+  margin: 0;
+  color: color-mix(in srgb, var(--wa-text) 78%, transparent);
+  font-size: max(0.82rem, calc(var(--wa-font-size) * 0.9));
+  line-height: 1.65;
+  max-width: 46ch;
+}
+
+body.wa-gate .wa-instructions,
+.wa-preview .wa-instructions {
+  margin: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--wa-text) 52%, transparent);
+  line-height: 1.7;
+}
+
+body.wa-gate .wa-label,
+.wa-preview .wa-label {
+  display: block;
+  width: 100%;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.64rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--wa-text) 62%, transparent);
+  margin-bottom: 8px;
+}
+
+body.wa-gate .wa-status,
+.wa-preview .wa-status {
+  margin: 0;
+  padding: 10px 16px;
+  width: 100%;
+  border: 1px solid var(--wa-border);
+  border-radius: calc(var(--wa-radius) / 4);
+  background: color-mix(in srgb, var(--wa-secondary) 24%, transparent);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.7rem;
+  line-height: 1.6;
+  color: var(--wa-text);
+}
+
+body.wa-gate .wa-logout,
+.wa-preview .wa-logout {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--wa-text) 66%, transparent);
+  border-bottom: 1px solid transparent;
+  padding: 4px 2px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+body.wa-gate .wa-logout:hover,
+.wa-preview .wa-logout:hover {
+  color: var(--wa-hover);
+  border-bottom-color: var(--wa-hover);
+}
+
+/* Button geometry and palette */
+body.wa-gate .shatter-halo-btn,
+.wa-preview .shatter-halo-btn {
+  width: min(100%, var(--wa-button-width));
+  height: var(--wa-button-height);
+  max-width: 100%;
+}
+
+body.wa-gate .pass-input,
+.wa-preview .pass-input {
+  border-color: var(--wa-border);
+  color: var(--wa-text);
+  border-radius: calc(var(--wa-radius) / 3);
+}
+
+body.wa-gate .pass-input:focus,
+.wa-preview .pass-input:focus {
+  border-color: var(--wa-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--wa-accent) 22%, transparent);
+}
+
+body.wa-gate .auth-form,
+.wa-preview .auth-form {
+  gap: calc(var(--wa-spacing) * 0.55);
+}
+
+/* Alignment */
+body.wa-gate[data-wa-align="left"] .glass-card,
+.wa-preview[data-wa-align="left"] .glass-card {
+  align-items: flex-start;
+  text-align: left;
+}
+
+body.wa-gate[data-wa-align="right"] .glass-card,
+.wa-preview[data-wa-align="right"] .glass-card {
+  align-items: flex-end;
+  text-align: right;
+}
+
+body.wa-gate[data-wa-align="left"] .auth-form,
+.wa-preview[data-wa-align="left"] .auth-form,
+body.wa-gate[data-wa-align="right"] .auth-form,
+.wa-preview[data-wa-align="right"] .auth-form {
+  align-items: stretch;
+}
+
+/* Logo placement */
+body.wa-gate[data-wa-logo="bottom"] .logo-wrap,
+.wa-preview[data-wa-logo="bottom"] .logo-wrap {
+  order: 99;
+  margin-top: calc(var(--wa-spacing) * 0.5);
+}
+
+body.wa-gate[data-wa-logo="inline"] .logo-wrap,
+.wa-preview[data-wa-logo="inline"] .logo-wrap {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--wa-logo-spacing);
+}
+
+/* Background effects */
+body.wa-gate[data-wa-effect="none"] .glass-card::before,
+.wa-preview[data-wa-effect="none"] .glass-card::before {
+  display: none;
+}
+
+body.wa-gate[data-wa-effect="grain"] .glass-card::before,
+.wa-preview[data-wa-effect="grain"] .glass-card::before {
+  background-image:
+    radial-gradient(320px circle at var(--mx) var(--my), color-mix(in srgb, var(--wa-accent) 18%, transparent), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px);
+}
+
+/* Shadows */
+body.wa-gate[data-wa-shadow="none"] .glass-card,
+.wa-preview[data-wa-shadow="none"] .glass-card {
+  box-shadow: none;
+}
+
+body.wa-gate[data-wa-shadow="hard"] .glass-card,
+.wa-preview[data-wa-shadow="hard"] .glass-card {
+  box-shadow: 10px 10px 0 color-mix(in srgb, var(--wa-primary) 65%, #000);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Entrance animation */
+@keyframes wa-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes wa-rise-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+body.wa-gate[data-wa-animation="fade"] .glass-card,
+.wa-preview[data-wa-animation="fade"] .glass-card {
+  animation: wa-fade-in 0.55s ease both;
+}
+
+body.wa-gate[data-wa-animation="rise"] .glass-card,
+.wa-preview[data-wa-animation="rise"] .glass-card {
+  animation: wa-rise-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+body.wa-gate[data-wa-animation="none"] .glass-card,
+.wa-preview[data-wa-animation="none"] .glass-card {
+  animation: none;
+}
+
+/* Layout */
+body.wa-gate[data-wa-layout="plain"] .glass-card,
+.wa-preview[data-wa-layout="plain"] .glass-card {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+body.wa-gate[data-wa-layout="plain"] .glass-card::before,
+body.wa-gate[data-wa-layout="plain"] .glass-card::after,
+.wa-preview[data-wa-layout="plain"] .glass-card::after {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.wa-gate .glass-card,
+  .wa-preview .glass-card {
+    animation: none !important;
+  }
+}

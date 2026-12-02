@@ -1,4 +1,14 @@
-const COOKIE_NAME = "massyne_maintenance_session";
+/* MASSYNE — edge gate for the private WORK session.
+   Reads the Studio-published work-access-config.mjs at build time, so
+   activating or deactivating access in Studio takes effect on the next
+   deployment without touching this file. Access is enforced here, on the
+   server, never with client-side visibility tricks. */
+
+import { WORK_ACCESS } from "./work-access-config.mjs";
+
+const MAINTENANCE_COOKIE = "massyne_maintenance_session";
+const WORK_COOKIE = "massyne_work_session";
+const GATE_PATH = "/preview.html";
 
 export const config = {
   matcher: ["/", "/index.html", "/maintenance", "/maintenance.html", "/projects/:path*"]
@@ -28,10 +38,9 @@ function timingSafeEqualHex(a, b) {
   return diff === 0;
 }
 
-async function isValidSession(cookieHeader, secret) {
+async function isValidSession(cookieHeader, secret, cookieName) {
   if (!secret || secret.length < 4) return false;
-  const cookies = parseCookies(cookieHeader);
-  const raw = cookies[COOKIE_NAME];
+  const raw = parseCookies(cookieHeader)[cookieName];
   if (!raw) return false;
 
   const parts = raw.split(".");
@@ -62,34 +71,58 @@ async function isValidSession(cookieHeader, secret) {
   return timingSafeEqualHex(signature.toLowerCase(), expectedHex);
 }
 
+function workAccessSecret() {
+  const dedicated = String(process.env.MASSYNE_WORK_ACCESS_CODE || "").trim();
+  if (dedicated.length >= 4) return dedicated;
+  return String(process.env.MASSYNE_MAINTENANCE_PASSWORD || "").trim();
+}
+
+/* Fail closed: an enabled gate with no code configured still blocks the site
+   and shows the gate, instead of silently exposing the portfolio. */
+function workAccessEnabled() {
+  return Boolean(WORK_ACCESS && WORK_ACCESS.enabled === true);
+}
+
+function passThrough(cacheable) {
+  return new Response(null, {
+    headers: cacheable
+      ? { "x-middleware-next": "1" }
+      : { "x-middleware-next": "1", "Cache-Control": "no-store, no-cache, must-revalidate" }
+  });
+}
+
 export default async function middleware(request) {
   const maintenanceEnabled =
     String(process.env.MAINTENANCE_MODE || "").trim().toLowerCase() === "true";
+  const workEnabled = workAccessEnabled();
 
-  if (!maintenanceEnabled) {
-    return new Response(null, {
-      headers: { "x-middleware-next": "1" }
-    });
+  if (!maintenanceEnabled && !workEnabled) {
+    return passThrough(false);
   }
 
-  const secret = String(process.env.MASSYNE_MAINTENANCE_PASSWORD || "").trim();
   const cookieHeader = request.headers.get("cookie") || "";
-  const authenticated = await isValidSession(cookieHeader, secret);
 
-  if (authenticated) {
-    return new Response(null, {
-      headers: {
-        "x-middleware-next": "1",
-        "Cache-Control": "no-store, no-cache, must-revalidate"
-      }
-    });
+  if (maintenanceEnabled) {
+    const secret = String(process.env.MASSYNE_MAINTENANCE_PASSWORD || "").trim();
+    if (await isValidSession(cookieHeader, secret, MAINTENANCE_COOKIE)) {
+      return passThrough(false);
+    }
   }
 
-  const redirectUrl = new URL("/preview.html", request.url);
+  if (workEnabled && await isValidSession(cookieHeader, workAccessSecret(), WORK_COOKIE)) {
+    return passThrough(false);
+  }
+
+  const target = new URL(GATE_PATH, request.url);
+  const requested = new URL(request.url);
+  /* Remember where the visitor was heading so the gate can return them there. */
+  if (requested.pathname !== GATE_PATH) {
+    target.searchParams.set("next", requested.pathname + requested.search);
+  }
   return new Response(null, {
     status: 307,
     headers: {
-      Location: redirectUrl.toString(),
+      Location: target.toString(),
       "Cache-Control": "no-store, no-cache, must-revalidate"
     }
   });

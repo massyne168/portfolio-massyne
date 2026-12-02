@@ -28,7 +28,8 @@
     motion: "Motion",
     services: "Services",
     profile: "Studio profile",
-    appearance: "Site appearance"
+    appearance: "Site appearance",
+    "work-access": "Work session access"
   };
   const contentRoot = document.getElementById("studio-content");
   const dialog = document.getElementById("editor-dialog");
@@ -95,6 +96,10 @@
     window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 2600);
   }
+
+  /* The WORK access manager lives in its own module and reports through this hook. */
+  window.MASSYNE_STUDIO_TOAST = showToast;
+  document.addEventListener("studio-toast", event => showToast(String(event.detail || "")));
 
   function setSaveState(message = "Draft saved locally", unsaved = false) {
     saveState.querySelector("span").textContent = message;
@@ -727,6 +732,7 @@
     if (activePage === "overview") contentRoot.innerHTML = renderOverview();
     else if (activePage === "profile") renderProfile();
     else if (activePage === "appearance") renderAppearance();
+    else if (activePage === "work-access") renderWorkAccess();
     else renderCollectionPage(activePage);
   }
 
@@ -1196,8 +1202,25 @@
     }
   }
 
+  function renderWorkAccess() {
+    if (window.MASSYNE_WORK_ACCESS_STUDIO) window.MASSYNE_WORK_ACCESS_STUDIO.render(contentRoot);
+  }
+
+  function handleWorkAccessAction(button) {
+    return window.MASSYNE_WORK_ACCESS_STUDIO
+      ? window.MASSYNE_WORK_ACCESS_STUDIO.action(button) === true
+      : false;
+  }
+
+  function handleWorkAccessInput(event) {
+    return window.MASSYNE_WORK_ACCESS_STUDIO
+      ? window.MASSYNE_WORK_ACCESS_STUDIO.input(event) === true
+      : false;
+  }
+
   function handleAction(button) {
     const action = button.dataset.action;
+    if (String(action || "").startsWith("wa-") && handleWorkAccessAction(button)) return;
     const page = button.dataset.collection;
     const id = button.dataset.id;
     if (action === "export") return exportPackage();
@@ -1244,9 +1267,11 @@
   });
   document.addEventListener("input", event => {
     if (event.target.id === "collection-search") renderCollection(activePage);
+    if (activePage === "work-access") handleWorkAccessInput(event);
   });
   document.addEventListener("change", event => {
     if (event.target.id === "collection-filter") renderCollection(activePage);
+    if (activePage === "work-access") handleWorkAccessInput(event);
   });
   contentRoot.addEventListener("dragstart", event => {
     const handle = event.target instanceof Element ? event.target.closest("[data-drag-handle]") : null;
