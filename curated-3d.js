@@ -254,7 +254,7 @@
       const radius = isMobile
         ? Math.min(540, window.innerWidth * 0.82)
         : Math.min(960, Math.max(500, window.innerWidth * 0.58));
-      const stepAngle = isMobile ? 34 : 31; // deg
+      const stepAngle = isMobile ? 32 : 29; // deg
       const isReduced = motion.matches;
 
       let closestIdx = 0;
