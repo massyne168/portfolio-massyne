@@ -1,7 +1,7 @@
 /* ==========================================================================
    MASSYNE — DEEP 3D CURVED ORBITAL RING (#work)
    Curated Works 3D Stage with Glass-Free Floating Artworks,
-   Animated Crimson Corner Reticles (┌ ┐ └ ┘), and Orbital Degree Scale
+   Animated Crimson Corner Reticles (┌ ┐ └ ┘)
    Zero external dependencies • Hardware accelerated • Pure Dark-Only Lock
    ========================================================================== */
 
@@ -184,58 +184,15 @@
   transform: translate3d(-9999px, -9999px, -9999px) !important;
 }
 
-/* 2. Razor-Thin Curved Orbital Degree Scales (Top and Bottom) */
-.orbital-compass {
-  position: relative;
-  width: min(1040px, 100%);
-  margin: 0 auto;
-  pointer-events: none;
-  user-select: none;
-  z-index: 10;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.orbital-compass-top {
-  margin-bottom: -16px;
-}
-
-.orbital-compass-bottom {
-  margin-top: 14px;
-  margin-bottom: 8px;
-}
-
-.orbital-compass-svg {
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.reticle-center-ring circle {
-  animation: reticlePulse 2.8s ease-in-out infinite;
-}
-
-@keyframes reticlePulse {
-  0%, 100% {
-    opacity: 0.85;
-    stroke-width: 1.2;
-  }
-  50% {
-    opacity: 1;
-    stroke-width: 1.6;
-    filter: drop-shadow(0 0 6px #c81024);
-  }
-}
-
 /* 3. Deep 3D Orbital Perspective Stage */
 #work .project-grid[data-view="3d"].carousel-ready,
 .project-grid[data-view="3d"].carousel-ready {
-  --carousel-card-width: clamp(218px, 19vw, 278px);
+  --carousel-card-width: calc(clamp(218px, 19vw, 278px) * var(--work-card-scale, 1.3));
   position: relative;
   display: block;
   isolation: isolate;
-  height: clamp(430px, 46vw, 540px) !important;
+  /* The stage follows the artwork, so a taller artwork never overlaps the scrubber. */
+  height: max(clamp(430px, 46vw, 540px), calc(var(--carousel-card-width) * 1.34 + 62px)) !important;
   min-height: 430px !important;
   min-width: 0;
   perspective: 1200px;
@@ -635,16 +592,6 @@ html[data-theme] #work .project-grid[data-view="3d"].carousel-ready > .project::
     height: clamp(480px, 78vw, 560px) !important;
     min-height: 480px !important;
     perspective: 850px;
-  }
-  .orbital-compass {
-    width: 100%;
-  }
-  .orbital-compass-top {
-    margin-bottom: -10px;
-  }
-  .orbital-compass-bottom {
-    margin-top: 10px;
-    margin-bottom: 6px;
   }
   .orbital-scrubber {
     width: 100%;

@@ -380,10 +380,6 @@
     controls.hidden = !is3D;
     if (scrubber) scrubber.hidden = !is3D;
 
-    document.querySelectorAll(".orbital-compass").forEach(el => {
-      el.hidden = !is3D;
-    });
-
     buttons.forEach(button => {
       button.setAttribute("aria-pressed", String(button.dataset.view === value));
     });

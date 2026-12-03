@@ -4,6 +4,14 @@
   const STORAGE_KEY = "massyne-studio-content-v1";
   const DEFAULT_SITE_COLORS = Object.freeze({ accent: "#990011", light: "#FCF6F5" });
   const DEFAULT_SITE_BACKGROUND = Object.freeze({ type: "theme", color: "#FCF6F5", src: "", overlay: 0, fit: "cover", position: "center" });
+  /* WORK — Desktop Artwork Size, stored as a percentage of the base desktop card width. */
+  const DEFAULT_WORK_SIZE = 130;
+  const WORK_SIZE_RANGE = Object.freeze({ min: 100, max: 160, step: 5 });
+  const safeWorkSize = value => {
+    const size = Math.round(Number(value));
+    if (!Number.isFinite(size)) return DEFAULT_WORK_SIZE;
+    return Math.min(WORK_SIZE_RANGE.max, Math.max(WORK_SIZE_RANGE.min, size));
+  };
   const safeHex = (value, fallback = null) => /^#[0-9a-f]{6}$/i.test(String(value || "").trim())
     ? String(value).trim().toUpperCase()
     : fallback;
@@ -30,7 +38,21 @@
     profile: "Studio profile",
     appearance: "Site appearance",
     "work-access": "Work session access",
-    maintenance: "Global maintenance"
+    maintenance: "Global maintenance",
+    "full-access": "Full access"
+  };
+  /* Short contextual line printed under the page title in the command header. */
+  const descriptions = {
+    overview: "Studio activity, publishing state and content health.",
+    projects: "Case studies shown in the public selected-work stage.",
+    archive: "Supporting artwork, posters and mockup archive.",
+    motion: "Motion studies, video sources and loop previews.",
+    services: "Studio disciplines presented on the public site.",
+    profile: "Identity, contact routes and availability.",
+    appearance: "Colors, background media and WORK artwork sizing.",
+    "work-access": "Private work-session gate and access rules.",
+    maintenance: "Global maintenance switch and public notice.",
+    "full-access": "Direct repository file editor."
   };
   const contentRoot = document.getElementById("studio-content");
   const dialog = document.getElementById("editor-dialog");
@@ -38,6 +60,7 @@
   const toast = document.getElementById("studio-toast");
   const saveState = document.getElementById("save-state");
   const pageTitle = document.getElementById("page-title");
+  const pageDescription = document.getElementById("page-desc");
   let activePage = "overview";
   let toastTimer = 0;
   let state;
@@ -82,7 +105,8 @@
           fit: ["cover", "contain"].includes(source.fit) ? source.fit : DEFAULT_SITE_BACKGROUND.fit,
           position: ["center", "top", "bottom", "left", "right"].includes(source.position) ? source.position : DEFAULT_SITE_BACKGROUND.position
         };
-      })()
+      })(),
+      workArtworkSize: safeWorkSize(input.site?.workArtworkSize)
     },
     services: safeArray(input.services).map(item => ({ ...item })),
     motion: safeArray(input.motion).map(item => ({ ...item })),
@@ -260,6 +284,7 @@
         latestCommit = String(result.commit || "");
         if (revision === contentRevision) {
           storeLocally("Committed to main", false);
+          stampLastPublish();
         }
       }
       if (latestCommit) showToast("Saved to main · " + latestCommit.slice(0, 7) + ". The public site is deploying.");
@@ -299,6 +324,20 @@
     return `<div class="page-heading"><div><p class="eyebrow">${escapeHtml(eyebrow)}</p><h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p></div>${action ? `<div class="heading-actions">${action}</div>` : ""}</div>`;
   }
 
+  /* Real session facts only for the overview strip — no invented statistics. */
+  const LAST_PUBLISH_KEY = "massyne-studio-last-publish-v1";
+  function readLastPublish() {
+    try { return localStorage.getItem(LAST_PUBLISH_KEY) || ""; } catch (_) { return ""; }
+  }
+  function stampLastPublish() {
+    try { localStorage.setItem(LAST_PUBLISH_KEY, new Date().toISOString()); } catch (_) {}
+  }
+  function formatLastPublish(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return date.toLocaleString(undefined, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  }
+
   function renderOverview() {
     const counts = [
       ["Selected work", state.projects.length, "Case studies", "▧"],
@@ -312,7 +351,16 @@
         <div class="recent-info"><strong>${escapeHtml(titleFor(project))}</strong><small>${escapeHtml(project.category || "Portfolio project")}</small></div>
         <span class="recent-year">${escapeHtml(project.year || "—")}</span>
       </div>`).join("");
+    const lastPublish = readLastPublish();
+    const statusStrip = `
+      <section class="oc-status" aria-label="Console status">
+        <div class="oc-status-item"><span>Website</span><strong><i class="oc-led"></i>Live · Vercel</strong><small>portfolio-massyne.vercel.app</small></div>
+        <div class="oc-status-item"><span>Publishing</span><strong><i class="oc-led ${githubConnected ? "" : "is-warn"}"></i>${githubConnected ? "GitHub connected" : "Not connected"}</strong><small>${escapeHtml(githubStatusMessage || "Publishing status unavailable")}</small></div>
+        <div class="oc-status-item"><span>Drafts</span><strong><i class="oc-led ${pendingPublish ? "is-warn" : "is-idle"}"></i>${pendingPublish ? "Waiting to publish" : "All changes saved"}</strong><small>${lastPublish ? `Last update ${escapeHtml(formatLastPublish(lastPublish))}` : "No publish from this browser yet"}</small></div>
+        <div class="oc-status-item"><span>Content</span><strong>${state.projects.length} works · ${state.archive.length} archive</strong><small>${state.motion.length} motion · ${state.services.length} services</small></div>
+      </section>`;
     return `
+      ${statusStrip}
       <section class="welcome-panel" aria-labelledby="welcome-title">
         <div class="welcome-copy"><p class="eyebrow">CONTENT CONTROL / 01</p><h1 id="welcome-title">Your work,<br><em>well kept.</em></h1>
           <p>A considered workspace for the projects, stories and details behind the MASSYNE portfolio.</p>
@@ -507,6 +555,15 @@
               </div>
             </div>
           </section>
+          <section class="site-background-editor work-size-editor" aria-labelledby="work-size-heading">
+            <div class="site-background-editor-head"><h2 id="work-size-heading">WORK — Desktop Artwork Size</h2><p>Scale the selected-work artwork on desktop. Mobile artwork and layout stay exactly as they are.</p></div>
+            <div class="field">
+              <label for="work-artwork-size">Artwork size <output id="work-size-value" for="work-artwork-size">${safeWorkSize(state.site.workArtworkSize)}%</output></label>
+              <input id="work-artwork-size" name="workArtworkSize" type="range" min="${WORK_SIZE_RANGE.min}" max="${WORK_SIZE_RANGE.max}" step="${WORK_SIZE_RANGE.step}" value="${safeWorkSize(state.site.workArtworkSize)}" aria-describedby="work-size-help">
+              <div class="work-size-scale" aria-hidden="true"><span>${WORK_SIZE_RANGE.min}% · original</span><span>default ${DEFAULT_WORK_SIZE}%</span><span>${WORK_SIZE_RANGE.max}%</span></div>
+              <small class="field-help" id="work-size-help">Preview updates live below. Saved with the rest of Site appearance and published to the public site.</small>
+            </div>
+          </section>
           <div class="form-actions"><button class="button button-quiet" type="reset">Reset form</button><button class="button button-primary" type="submit">Save appearance</button></div>
         </form>
         <aside class="appearance-preview-column" aria-label="Site appearance preview">
@@ -520,6 +577,12 @@
           <div class="dashboard-panel">
             <div class="panel-head"><h2>Background preview</h2><span class="collection-meta">PUBLIC SITE</span></div>
             <div class="site-background-preview" id="site-background-preview"><span>LIVE SITE BACKGROUND</span></div>
+          </div>
+          <div class="dashboard-panel">
+            <div class="panel-head"><h2>WORK artwork preview</h2><span class="collection-meta">DESKTOP</span></div>
+            <div class="work-size-preview" id="work-size-preview" aria-hidden="true">
+              ${state.projects.slice(0, 3).map((item, index) => `<figure class="work-size-card work-size-card-${index + 1}"${item.image || item.preview ? ` style="background-image:url('${escapeHtml(item.image || item.preview)}')"` : ""}></figure>`).join("")}
+            </div>
           </div>
           <div class="publish-note"><strong>Publishes to the public site</strong>Saving sends colors and background media settings to GitHub main. Uploaded media is stored in the portfolio repository.</div>
         </aside>
@@ -548,6 +611,7 @@
       updatePalettePreview(form);
       updateBackgroundControls(form);
       updateBackgroundPreview(form);
+      updateWorkSizePreview(form);
     };
     form.addEventListener("input", syncPreview);
     form.addEventListener("change", syncPreview);
@@ -555,11 +619,13 @@
       updatePalettePreview(form);
       updateBackgroundControls(form);
       updateBackgroundPreview(form);
+      updateWorkSizePreview(form);
     }, 0));
     form.addEventListener("submit", saveAppearance);
     updatePalettePreview(form);
     updateBackgroundControls(form);
     updateBackgroundPreview(form);
+    updateWorkSizePreview(form);
     if (window.MASSYNE_STUDIO_THEME_UI) window.MASSYNE_STUDIO_THEME_UI.mount(contentRoot);
   }
 
@@ -619,6 +685,14 @@
     const label = document.createElement("span");
     label.textContent = type === "theme" ? "LIGHT / DARK THEME" : type === "color" ? "SOLID COLOR" : source ? type.toUpperCase() : "CHOOSE OR UPLOAD MEDIA";
     preview.append(label);
+  }
+
+  function updateWorkSizePreview(form) {
+    const size = safeWorkSize(form?.elements?.workArtworkSize?.value);
+    const output = document.getElementById("work-size-value");
+    if (output) output.textContent = `${size}%`;
+    const preview = document.getElementById("work-size-preview");
+    if (preview) preview.style.setProperty("--work-preview-scale", (size / 100).toFixed(2));
   }
 
   function updatePalettePreview(form) {
@@ -702,8 +776,9 @@
         fit: form.elements.backgroundFit.value,
         position: form.elements.backgroundPosition.value
       };
+      const workArtworkSize = safeWorkSize(form.elements.workArtworkSize?.value);
       const willPublish = githubConnected;
-      state.site = { ...state.site, colors: { accent, light }, background };
+      state.site = { ...state.site, colors: { accent, light }, background, workArtworkSize };
       persist("Site appearance saved", true);
       renderAppearance();
       showToast(willPublish
@@ -721,6 +796,7 @@
 
   function render() {
     pageTitle.textContent = titles[activePage] || "Overview";
+    if (pageDescription) pageDescription.textContent = descriptions[activePage] || "";
     document.querySelectorAll(".nav-item").forEach(button => {
       const active = button.dataset.page === activePage;
       button.classList.toggle("is-active", active);
@@ -1135,6 +1211,179 @@
     }
   }
 
+  /* -------------------------------------------------------------------------
+     Quick Add — TITLE + DESCRIPTION + IMAGE.
+     Slug, category, year, preview and empty advanced fields are generated so a
+     basic artwork needs three fields; the Property Inspector keeps every
+     advanced setting for editing existing work.
+     ---------------------------------------------------------------------- */
+  const quickDialog = document.getElementById("quick-add-dialog");
+  const quickForm = document.getElementById("quick-add-form");
+  const quickDrop = document.getElementById("quick-drop");
+  const quickTitleInput = document.getElementById("quick-title");
+  const quickDescriptionInput = document.getElementById("quick-description");
+  const quickImageInput = document.getElementById("quick-image");
+  const quickPreview = document.getElementById("quick-preview");
+  const quickPreviewImage = document.getElementById("quick-preview-img");
+  const quickPreviewName = document.getElementById("quick-preview-name");
+  const quickStatus = document.getElementById("quick-add-status");
+  const quickSubmit = document.getElementById("quick-add-submit");
+  let quickPreviewUrl = "";
+  let quickUploading = false;
+
+  function quickSlugFor(title) {
+    const base = String(title || "")
+      .normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 54) || "artwork";
+    const taken = new Set((state.projects || []).map(project => project.slug).filter(Boolean));
+    if (!taken.has(base)) return base;
+    let index = 2;
+    while (taken.has(`${base}-${index}`)) index += 1;
+    return `${base}-${index}`;
+  }
+
+  function quickSetStatus(message, tone = "") {
+    if (!quickStatus) return;
+    quickStatus.textContent = message;
+    quickStatus.dataset.tone = tone;
+  }
+
+  function quickClearPreview() {
+    if (quickPreviewUrl) URL.revokeObjectURL(quickPreviewUrl);
+    quickPreviewUrl = "";
+    if (quickPreviewImage) quickPreviewImage.removeAttribute("src");
+    if (quickPreview) quickPreview.hidden = true;
+    if (quickDrop) quickDrop.classList.remove("has-file", "is-dragging", "needs-file");
+  }
+
+  function quickShowFile(file) {
+    quickClearPreview();
+    if (!file) return;
+    quickPreviewUrl = URL.createObjectURL(file);
+    quickPreviewImage.src = quickPreviewUrl;
+    quickPreviewImage.alt = file.name;
+    quickPreviewName.textContent = `${file.name} · ${(file.size / (1024 * 1024)).toFixed(2)} MB`;
+    quickPreview.hidden = false;
+    quickDrop.classList.add("has-file");
+    quickSetStatus("");
+  }
+
+  function openQuickAdd() {
+    if (!quickDialog || !quickForm) return openEditor("projects");
+    quickForm.reset();
+    quickClearPreview();
+    quickSetStatus("");
+    quickUploading = false;
+    quickSubmit.disabled = false;
+    quickSubmit.textContent = "Add artwork";
+    quickDialog.showModal();
+    window.setTimeout(() => quickTitleInput?.focus({ preventScroll: true }), 40);
+  }
+
+  async function submitQuickAdd(event) {
+    event.preventDefault();
+    if (quickUploading) return;
+    const title = quickTitleInput.value.trim();
+    const description = quickDescriptionInput.value.trim();
+    const file = quickImageInput.files?.[0] || null;
+    if (!title) {
+      quickSetStatus("Add an artwork title to continue.", "error");
+      quickTitleInput.focus();
+      return;
+    }
+    if (!file) {
+      quickSetStatus("Choose an artwork image to continue.", "error");
+      quickDrop.classList.add("needs-file");
+      return;
+    }
+    if (!githubConnected) {
+      quickSetStatus("Connect permanent publishing before adding an artwork.", "error");
+      openGitHubDialog();
+      return;
+    }
+
+    quickUploading = true;
+    quickSubmit.disabled = true;
+    quickSubmit.textContent = "Uploading…";
+    quickSetStatus("Uploading the artwork to Cloudflare R2…");
+    try {
+      const [media] = await uploadStudioMedia([{ role: "cover", file, input: quickImageInput }]);
+      if (!media?.path) throw new Error("The upload did not return an image path. Please try again.");
+      const number = String((state.projects || []).reduce((max, project) => Math.max(max, Number(project.number) || 0), 0) + 1).padStart(2, "0");
+      const project = {
+        slug: quickSlugFor(title),
+        title,
+        category: "Selected work",
+        year: String(new Date().getFullYear()),
+        image: media.path,
+        preview: media.path,
+        focus: "",
+        summary: description,
+        number,
+        gallery: [],
+        concept: description,
+        direction: "",
+        details: [],
+        staticPage: false
+      };
+      state.projects.push(project);
+      persist();
+      render();
+      quickDialog.close();
+      quickClearPreview();
+      showToast(`“${title}” added to selected work.`);
+    } catch (error) {
+      const message = error?.message || "Could not upload this artwork. Please try again.";
+      quickSetStatus(message, "error");
+      showToast(message);
+    } finally {
+      quickUploading = false;
+      quickSubmit.disabled = false;
+      quickSubmit.textContent = "Add artwork";
+    }
+  }
+
+  function bindQuickAdd() {
+    if (!quickDialog || !quickForm) return;
+    quickForm.addEventListener("submit", submitQuickAdd);
+    quickImageInput.addEventListener("change", () => {
+      const file = quickImageInput.files?.[0] || null;
+      quickDrop.classList.remove("needs-file");
+      quickShowFile(file);
+    });
+    quickDialog.addEventListener("click", event => {
+      if (event.target.closest("[data-quick-action='cancel']")) quickDialog.close();
+    });
+    quickDialog.addEventListener("close", () => {
+      if (!quickUploading) {
+        quickForm.reset();
+        quickClearPreview();
+        quickSetStatus("");
+      }
+    });
+    ["dragenter", "dragover"].forEach(type => {
+      quickDrop.addEventListener(type, event => {
+        event.preventDefault();
+        quickDrop.classList.add("is-dragging");
+      });
+    });
+    ["dragleave", "dragend"].forEach(type => {
+      quickDrop.addEventListener(type, () => quickDrop.classList.remove("is-dragging"));
+    });
+    quickDrop.addEventListener("drop", event => {
+      event.preventDefault();
+      quickDrop.classList.remove("is-dragging");
+      const file = event.dataTransfer?.files?.[0];
+      if (!file) return;
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      quickImageInput.files = transfer.files;
+      quickDrop.classList.remove("needs-file");
+      quickShowFile(file);
+    });
+  }
+  bindQuickAdd();
+
   function creatingLabel(index) {
     return index < 0 ? "New content" : "Changes";
   }
@@ -1240,8 +1489,8 @@
     if (action === "export") return exportPackage();
     if (action === "export-projects") return exportProjects();
     if (action === "close-editor") return dialog.close();
-    if (action === "new-project") return openEditor("projects");
-    if (action === "new-item") return openEditor(page);
+    if (action === "new-project") return openQuickAdd();
+    if (action === "new-item") return page === "projects" ? openQuickAdd() : openEditor(page);
     if (action === "move-item") return moveItem(page, id, button.dataset.targetId, button.dataset.direction === "down");
     if (action === "edit") {
       const { item } = collectionAndIndex(page, id);

@@ -321,7 +321,10 @@
       section.id = "studio-theme-panel";
       section.className = "studio-theme-panel";
       section.setAttribute("aria-label", "Studio theme");
-      root.insertBefore(section, root.firstChild);
+      /* Sit under the workspace heading so the page keeps its hierarchy. */
+      var heading = root.querySelector(".page-heading");
+      if (heading) root.insertBefore(section, heading.nextSibling);
+      else root.insertBefore(section, root.firstChild);
     }
     section.innerHTML = markup();
     if (!section.dataset.stBound) {

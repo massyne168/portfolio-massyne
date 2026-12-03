@@ -88,7 +88,11 @@
   document.querySelector('meta[name="description"]')?.setAttribute("content", project.summary);
   set("case-number", number);
   set("case-detail-number", number);
-  set("case-category", project.category + " / " + project.year);
+  /* Missing metadata must never print "undefined" in the eyebrow. */
+  const metaLine = [project.category, project.year]
+    .map(value => String(value || "").trim())
+    .filter(Boolean).join(" / ") || "Original artwork";
+  set("case-category", metaLine);
   set("case-title", project.title);
   set("case-summary", project.summary);
   set("case-year", project.year);
@@ -99,10 +103,33 @@
   set("case-concept", project.concept);
   set("case-direction", project.direction);
 
+  /* Optional fields must never leave an empty heading or blank fact row. */
+  document.querySelectorAll(".case-story-copy h3").forEach(heading => {
+    const body = heading.nextElementSibling;
+    if (body && body.tagName === "P" && !body.textContent.trim()) {
+      heading.remove();
+      body.remove();
+    }
+  });
+  const storyCopy = document.querySelector(".case-story-copy");
+  if (storyCopy && !storyCopy.textContent.trim()) document.querySelector(".case-story")?.remove();
+  document.querySelectorAll(".case-facts > div").forEach(row => {
+    const value = row.querySelector("dd");
+    if (value && !value.textContent.trim()) row.remove();
+  });
+
   const artwork = find("case-artwork");
   if (artwork) {
     artwork.src = project.image;
     artwork.alt = project.title + " — original artwork by MASSYNE";
+    /* A failed cover falls back to the stored preview, then to a quiet notice. */
+    artwork.addEventListener("error", () => {
+      if (project.preview && artwork.currentSrc !== project.preview && artwork.getAttribute("src") !== project.preview) {
+        artwork.src = project.preview;
+        return;
+      }
+      artwork.closest(".case-artwork-frame")?.classList.add("is-missing");
+    });
   }
   document.querySelectorAll("[data-mockup-art]").forEach(image => {
     image.src = project.image;
@@ -165,9 +192,12 @@
     });
   }
 
+  /* Never show an empty or single-image gallery: one artwork is the main hero. */
   const gal = find("case-gallery");
-  const gallery = Array.isArray(project.gallery) ? project.gallery : [project.image];
-  if (gal) {
+  const gallerySection = find("case-gallery-section");
+  const gallery = (Array.isArray(project.gallery) ? project.gallery : []).filter(Boolean);
+  if (gallerySection && gallery.length < 2) gallerySection.remove();
+  if (gal && gallery.length > 1) {
     gal.replaceChildren();
     gallery.forEach((src, i) => {
       const figure = document.createElement("figure");

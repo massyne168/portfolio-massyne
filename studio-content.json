@@ -28,7 +28,8 @@
       "overlay": 0,
       "fit": "cover",
       "position": "center"
-    }
+    },
+    "workArtworkSize": 130
   },
   "services": [
     {

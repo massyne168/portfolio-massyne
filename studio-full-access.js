@@ -332,6 +332,8 @@
         tab.classList.toggle("is-active", tab.getAttribute("data-console-tab") === "full-access");
       });
       if (pageTitle) pageTitle.textContent = "Full Access — Pro Code Console";
+      const pageDescription = document.getElementById("page-desc");
+      if (pageDescription) pageDescription.textContent = "Direct repository file editor.";
 
       contentEl.innerHTML = `
         <div class="fa-workspace">

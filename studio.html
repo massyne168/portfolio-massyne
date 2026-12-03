@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="studio-work-access.css">
   <link rel="stylesheet" href="studio-maintenance.css">
   <link rel="stylesheet" href="studio-theme.css">
+  <link rel="stylesheet" href="studio-obsidian.css?v=20261203-obsidian">
   <script src="studio-theme.js"></script>
 </head>
 <body class="pro-console">
@@ -45,27 +46,36 @@
   <!-- Main Workstation Frame -->
   <div class="studio-frame" hidden>
     <!-- Left Navigation Rail / Dock -->
-    <aside class="studio-rail" aria-label="Studio navigation">
+    <aside class="studio-rail" id="studio-rail" aria-label="Studio navigation">
       <a class="studio-brand" href="studio.html" aria-label="MASSYNE Studio Console">
         <img class="brand-logo" src="https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/images/optimized/logo-480.webp" alt="MASSYNE">
         <span class="brand-copy">
           <strong>MASSYNE</strong>
-          <small>PRO CONSOLE · V2.0</small>
+          <small>OBSIDIAN COMMAND</small>
         </span>
+        <button class="oc-rail-close" id="studio-rail-close" type="button" aria-label="Close navigation">✕</button>
       </a>
       <div class="rail-divider"></div>
-      <p class="rail-label">WORKSPACES</p>
       <nav class="studio-nav" aria-label="Content sections">
-        <button type="button" class="nav-item is-active" data-page="overview"><span class="nav-icon" aria-hidden="true">◫</span>Overview</button>
-        <button type="button" class="nav-item" data-page="projects"><span class="nav-icon" aria-hidden="true">▧</span>Curated Works<span class="nav-count" data-count="projects">—</span></button>
-        <button type="button" class="nav-item" data-page="archive"><span class="nav-icon" aria-hidden="true">▤</span>Archive<span class="nav-count" data-count="archive">—</span></button>
-        <button type="button" class="nav-item" data-page="motion"><span class="nav-icon" aria-hidden="true">▷</span>Motion<span class="nav-count" data-count="motion">—</span></button>
-        <button type="button" class="nav-item" data-page="services"><span class="nav-icon" aria-hidden="true">✳</span>Services<span class="nav-count" data-count="services">—</span></button>
-        <button type="button" class="nav-item" data-page="appearance"><span class="nav-icon" aria-hidden="true">◉</span>Site / Appearance</button>
-        <button type="button" class="nav-item" data-page="work-access"><span class="nav-icon" aria-hidden="true">⏻</span>Work Access</button>
-        <button type="button" class="nav-item" data-page="maintenance"><span class="nav-icon" aria-hidden="true">⚑</span>Maintenance<span class="nav-count mt-nav-badge" data-maint-badge hidden>ON</span></button>
-        <button type="button" class="nav-item" data-page="full-access"><span class="nav-icon" aria-hidden="true">⌘</span>Full Access<span class="nav-count">ALL</span></button>
-        <button type="button" class="nav-item" data-page="profile"><span class="nav-icon" aria-hidden="true">◎</span>Studio Profile</button>
+        <p class="rail-group-label">Workspace</p>
+        <div class="nav-group">
+          <button type="button" class="nav-item is-active" data-page="overview"><span class="nav-icon" aria-hidden="true">◫</span>Overview</button>
+        </div>
+        <p class="rail-group-label">Content</p>
+        <div class="nav-group">
+          <button type="button" class="nav-item" data-page="projects"><span class="nav-icon" aria-hidden="true">▧</span>Curated Works<span class="nav-count" data-count="projects">—</span></button>
+          <button type="button" class="nav-item" data-page="archive"><span class="nav-icon" aria-hidden="true">▤</span>Archive<span class="nav-count" data-count="archive">—</span></button>
+          <button type="button" class="nav-item" data-page="motion"><span class="nav-icon" aria-hidden="true">▷</span>Motion<span class="nav-count" data-count="motion">—</span></button>
+          <button type="button" class="nav-item" data-page="services"><span class="nav-icon" aria-hidden="true">✳</span>Services<span class="nav-count" data-count="services">—</span></button>
+        </div>
+        <p class="rail-group-label">System</p>
+        <div class="nav-group">
+          <button type="button" class="nav-item" data-page="appearance"><span class="nav-icon" aria-hidden="true">◉</span>Site / Appearance</button>
+          <button type="button" class="nav-item" data-page="work-access"><span class="nav-icon" aria-hidden="true">⏻</span>Work Access</button>
+          <button type="button" class="nav-item" data-page="maintenance"><span class="nav-icon" aria-hidden="true">⚑</span>Maintenance<span class="nav-count mt-nav-badge" data-maint-badge hidden>ON</span></button>
+          <button type="button" class="nav-item" data-page="full-access"><span class="nav-icon" aria-hidden="true">⌘</span>Full Access<span class="nav-count">ALL</span></button>
+          <button type="button" class="nav-item" data-page="profile"><span class="nav-icon" aria-hidden="true">◎</span>Studio Profile</button>
+        </div>
       </nav>
       <div class="rail-spacer"></div>
 
@@ -101,10 +111,11 @@
       <!-- Pro Compact Top Command Bar -->
       <header class="studio-topbar">
         <div class="topbar-left">
+          <button class="oc-menu-btn" id="studio-menu-btn" type="button" aria-label="Open navigation" aria-controls="studio-rail" aria-expanded="false">☰</button>
           <div class="topbar-context">
-            <span class="topbar-kicker">MASSYNE / CONSOLE</span>
-            <span class="topbar-divider">/</span>
+            <span class="topbar-kicker">MASSYNE / COMMAND</span>
             <span id="page-title" class="page-title">Overview</span>
+            <p class="page-description" id="page-desc">Studio activity, publishing state and content health.</p>
           </div>
 
           <!-- Segmented Workspace Navigation Tabs -->
@@ -176,7 +187,43 @@
     </div>
   </div>
 
+  <button class="oc-scrim" id="studio-scrim" type="button" tabindex="-1" aria-hidden="true" aria-label="Close navigation"></button>
+
   <!-- Docked Property Inspector / Item Editor -->
+  <dialog class="quick-add-dialog" id="quick-add-dialog" aria-labelledby="quick-add-title">
+    <form class="quick-add-form" id="quick-add-form" novalidate>
+      <header class="quick-add-head">
+        <p class="eyebrow">NEW ARTWORK / QUICK ADD</p>
+        <h2 id="quick-add-title">Add artwork</h2>
+        <p>Title, description and image. The slug, category, year and gallery are generated for you.</p>
+      </header>
+      <div class="quick-add-fields">
+        <label class="quick-field" for="quick-title">
+          <span class="quick-label">Artwork title <em>required</em></span>
+          <input id="quick-title" name="title" type="text" maxlength="120" autocomplete="off" placeholder="Veiled Sorrow">
+        </label>
+        <label class="quick-field" for="quick-description">
+          <span class="quick-label">Description</span>
+          <textarea id="quick-description" name="description" rows="3" maxlength="600" placeholder="A cinematic poster built around emotion, atmosphere and an expressive composition."></textarea>
+        </label>
+        <div class="quick-field quick-drop" id="quick-drop">
+          <span class="quick-label">Artwork image <em>required</em></span>
+          <input id="quick-image" name="image" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif">
+          <p class="quick-drop-hint">Drag &amp; drop an image here, or browse. PNG, JPG, WEBP, AVIF or GIF up to 10 MB.</p>
+          <figure class="quick-preview" id="quick-preview" hidden>
+            <img id="quick-preview-img" alt="">
+            <figcaption id="quick-preview-name"></figcaption>
+          </figure>
+        </div>
+      </div>
+      <p class="quick-add-status" id="quick-add-status" role="status" aria-live="polite"></p>
+      <div class="quick-add-actions">
+        <button class="button button-quiet" type="button" data-quick-action="cancel">Cancel</button>
+        <button class="button button-primary" type="submit" id="quick-add-submit">Add artwork</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog class="editor-dialog" id="editor-dialog" aria-labelledby="editor-title">
     <div class="editor-inspector-header">
       <span class="inspector-badge">PROPERTY INSPECTOR</span>
@@ -219,5 +266,6 @@
   <script src="studio-auth.js"></script>
   <script src="studio-full-access.js" defer></script>
   <script src="studio-themes.js" defer></script>
+  <script src="studio-obsidian.js?v=20261203-obsidian" defer></script>
 </body>
 </html>

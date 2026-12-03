@@ -44,9 +44,13 @@ function normalizedContent(content) {
     fit: ["cover", "contain"].includes(sourceBackground.fit) ? sourceBackground.fit : "cover",
     position: ["center", "top", "bottom", "left", "right"].includes(sourceBackground.position) ? sourceBackground.position : "center"
   };
+  const requestedWorkSize = Math.round(Number(content.site.workArtworkSize));
+  const workArtworkSize = Number.isFinite(requestedWorkSize)
+    ? Math.min(160, Math.max(100, requestedWorkSize))
+    : 130;
   return {
     ...content,
-    site: { ...content.site, colors, background }
+    site: { ...content.site, colors, background, workArtworkSize }
   };
 }
 function paletteStyles(colors) {

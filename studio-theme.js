@@ -12,15 +12,15 @@
   var PRESETS = [
     {
       id: "obsidian",
-      name: "Obsidian",
-      description: "Charcoal black with subtle crimson accents.",
+      name: "Obsidian Command",
+      description: "Graphite console with controlled crimson accents.",
       mode: "dark",
-      swatches: ["#08090c", "#11141b", "#b0121f", "#f2f3f6"],
+      swatches: ["#101114", "#191a1f", "#a52b40", "#f2f2f2"],
       dark: {
-        bg: "#08090c", surface: "#0c0e13", panel: "#11141b", elevated: "#171b24", input: "#0b0d12",
-        line: "rgba(255,255,255,0.08)", lineStrong: "rgba(255,255,255,0.16)",
-        ink: "#f2f3f6", muted: "#9aa1b0", dim: "#656d7d",
-        accent: "#b0121f", accentHover: "#d4142a", accentGlow: "rgba(176,18,31,0.42)", onAccent: "#ffffff"
+        bg: "#101114", surface: "#15161a", panel: "#191a1f", elevated: "#202127", input: "#15161a",
+        line: "#26272d", lineStrong: "#303139",
+        ink: "#f2f2f2", muted: "#92949c", dim: "#656771",
+        accent: "#a52b40", accentHover: "#c43b52", accentGlow: "rgba(165,43,64,0.34)", onAccent: "#ffffff"
       },
       light: {
         bg: "#f5f5f7", surface: "#ffffff", panel: "#fbfbfc", elevated: "#f0f1f3", input: "#ffffff",

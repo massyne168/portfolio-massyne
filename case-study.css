@@ -215,3 +215,38 @@ body.case-study-page{background:#09090c;color:var(--site-light, var(--site-light
 @media(max-width:950px){.case-chapters{display:block}.case-chapter-caption{max-width:none;margin-bottom:8px}.case-chapter-list{justify-content:space-between;gap:10px}.case-dna-grid{grid-template-columns:1fr}.case-dna-card{min-height:unset}.case-dna-card h3{margin:0}.case-viewer-bar{gap:12px}}
 @media(max-width:570px){.case-chapter-list{display:grid;grid-template-columns:repeat(2,1fr)}.case-chapter-link{font-size:.65rem}.case-immersive.case-fullscreen{padding:73px 10px 15px}.case-viewer-frame{height:calc(100% - 132px)}.case-viewer-bar{height:132px;flex-direction:column;justify-content:center;align-items:stretch;gap:12px}.case-viewer-controls{justify-content:flex-start}.case-viewer-control{width:43px;height:43px}.case-viewer-detail{padding:13px 12px;white-space:normal;text-align:center;font-size:.52rem}.case-viewer-title{font-size:1.1rem}.case-immersive .case-viewer-frame img.is-zoomed{transform:scale(1.22)}}
 @media(prefers-reduced-motion:reduce){.case-chapter-link,.case-dna-card,.case-viewer-control,.case-viewer-detail,.case-immersive .case-viewer-frame img{transition:none!important}}
+
+/* ==========================================================================
+   Artwork viewer integrity
+   ==========================================================================
+   The Studio site background is a fixed layer pinned at z-index 0. Because the
+   case-study flow was statically positioned, that layer painted above the
+   title, summary, story and facts and made the viewer look empty. Lifting the
+   flow into its own stacking context restores the entire presentation.
+   ========================================================================== */
+.case-study-page #case-content{position:relative;z-index:1;isolation:isolate}
+/* Pull the artwork closer to the fold so the image leads the page. */
+.case-study-page .case-intro{margin-top:clamp(32px,4vw,64px)}
+.case-study-page .case-intro,.case-study-page .case-details,.case-study-page .case-story,
+.case-study-page .case-design,.case-study-page .case-visuals,.case-study-page .case-next{position:relative;z-index:1}
+
+/* The artwork stays the focus: sharp, undistorted, never cropped. */
+.case-study-page .case-artwork-frame img{max-height:min(88vh,1100px);width:auto;max-width:100%;object-fit:contain}
+
+/* Optional content never leaves an empty label or a blank paragraph. */
+.case-study-page .case-summary:empty,
+.case-study-page .case-story-copy p:empty,
+.case-study-page .case-facts dd:empty{display:none}
+.case-study-page .case-facts>div:has(dd:empty){display:none}
+.case-study-page .case-gallery:empty{display:none}
+
+/* A missing image degrades to a quiet notice, never a broken placeholder. */
+.case-study-page .case-artwork-frame.is-missing img{visibility:hidden}
+.case-study-page .case-artwork-frame.is-missing::before{
+ content:"Artwork image unavailable";position:absolute;inset:0;display:grid;place-items:center;
+ color:#a69ba1;font:500 .68rem/1.6 var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;text-align:center;padding:24px
+}
+
+@media(max-width:768px){
+ .case-study-page .case-artwork-frame img{max-height:none}
+}

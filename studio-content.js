@@ -29,7 +29,8 @@ window.MASSYNE_STUDIO_CONTENT = {
       "overlay": 0,
       "fit": "cover",
       "position": "center"
-    }
+    },
+    "workArtworkSize": 130
   },
   "services": [
     {

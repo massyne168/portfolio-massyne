@@ -4,6 +4,12 @@
   const content = window.MASSYNE_STUDIO_CONTENT;
   if (!content) return;
   const site = content.site || {};
+  // WORK — Desktop Artwork Size: the Studio setting drives the desktop 3D card width.
+  // Mobile card widths are fixed in curated-3d.css and never read this variable.
+  const workSize = Number(site.workArtworkSize);
+  if (Number.isFinite(workSize) && workSize > 0) {
+    document.documentElement.style.setProperty("--work-card-scale", (Math.min(160, Math.max(100, Math.round(workSize))) / 100).toFixed(2));
+  }
   const availability = ["inquiries", "open", "limited", "closed"].includes(site.availability) ? site.availability : "inquiries";
   window.MASSYNE_AVAILABILITY = Object.freeze({ status: availability, inquiryEmail: site.email || "aazizimassine@gmail.com" });
   const projects = Array.isArray(content.projects) ? content.projects : [];
