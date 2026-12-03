@@ -2148,6 +2148,54 @@ body.pro-console .fa-tree-file.is-active {
   color: var(--oc-ink);
 }
 
+/* Work Access module: the base module styles a light tab strip and a green
+   switch; keep both inside the graphite/crimson system. */
+body.pro-console .wa-tabs {
+  gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--oc-line-soft);
+  border-radius: 8px;
+  background: var(--oc-bg-2);
+}
+body.pro-console .wa-tabs .wa-tab {
+  border-color: transparent;
+  border-radius: var(--oc-radius-sm);
+  background: transparent;
+  color: var(--oc-ink-2);
+  font: 600 10.5px/1 var(--oc-sans);
+  letter-spacing: 0.05em;
+}
+body.pro-console .wa-tabs .wa-tab:hover {
+  border-color: var(--oc-line);
+  background: var(--oc-elevated);
+  color: var(--oc-ink);
+}
+body.pro-console .wa-tabs .wa-tab.is-active {
+  border-color: rgba(165, 43, 64, 0.55);
+  background: var(--oc-crimson-soft);
+  color: var(--oc-ink);
+}
+body.pro-console .wa-switch {
+  border: 1px solid var(--oc-line);
+  background: var(--oc-bg);
+}
+body.pro-console .wa-switch-track { background: var(--oc-line); }
+body.pro-console .wa-switch.is-on .wa-switch-track { background: var(--oc-crimson); }
+body.pro-console .wa-switch-text { color: var(--oc-ink-2); }
+body.pro-console .wa-toggle-card.is-on {
+  border-left-color: var(--oc-crimson);
+  background: rgba(165, 43, 64, 0.06);
+}
+body.pro-console .wa-pill.is-on {
+  border-color: rgba(165, 43, 64, 0.45);
+  background: var(--oc-crimson-soft);
+  color: var(--oc-ink);
+}
+body.pro-console .wa-note.is-ok {
+  border-color: var(--oc-line);
+  background: var(--oc-bg-2);
+}
+
 body.pro-console .mt-switch[aria-checked="true"] .mt-switch-track { background: var(--oc-crimson); }
 body.pro-console .mt-status-pill { border-color: var(--oc-line); }
 body.pro-console .mt-status-pill[data-state="on"] {
