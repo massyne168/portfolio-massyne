@@ -1384,6 +1384,197 @@
   }
   bindQuickAdd();
 
+  /* -------------------------------------------------------------------------
+     Simplified Curated Work editor — IMAGE + TITLE + DESCRIPTION + CATEGORY.
+     Only these four values are written; the existing project object keeps its
+     slug, year, gallery order, focus, summary/concept/direction, details and
+     every other key untouched. Description maps to `summary`, the field the
+     public artwork page renders as the description.
+     ---------------------------------------------------------------------- */
+  const workEditDialog = document.getElementById("work-edit-dialog");
+  const workEditForm = document.getElementById("work-edit-form");
+  const workEditDrop = document.getElementById("work-edit-drop");
+  const workEditTitleInput = document.getElementById("work-edit-title-input");
+  const workEditDescriptionInput = document.getElementById("work-edit-description");
+  const workEditCategoryInput = document.getElementById("work-edit-category");
+  const workEditCategoryOptions = document.getElementById("work-edit-category-options");
+  const workEditImageInput = document.getElementById("work-edit-image");
+  const workEditPreview = document.getElementById("work-edit-preview");
+  const workEditPreviewImage = document.getElementById("work-edit-preview-img");
+  const workEditPreviewName = document.getElementById("work-edit-preview-name");
+  const workEditStatus = document.getElementById("work-edit-status");
+  const workEditSubmit = document.getElementById("work-edit-submit");
+  let workEditOriginal = null;
+  let workEditKey = "";
+  let workEditPreviewUrl = "";
+  let workEditUploading = false;
+
+  function workEditSetStatus(message, tone = "") {
+    if (!workEditStatus) return;
+    workEditStatus.textContent = message;
+    workEditStatus.dataset.tone = tone;
+  }
+
+  function workEditClearObjectUrl() {
+    if (workEditPreviewUrl) URL.revokeObjectURL(workEditPreviewUrl);
+    workEditPreviewUrl = "";
+  }
+
+  function workEditClearFile() {
+    workEditClearObjectUrl();
+    if (workEditImageInput) workEditImageInput.value = "";
+    if (workEditDrop) workEditDrop.classList.remove("is-dragging", "needs-file", "has-file");
+  }
+
+  function workEditShowImage(src, caption) {
+    if (!workEditPreview || !workEditPreviewImage) return;
+    if (!src) {
+      workEditPreview.hidden = true;
+      workEditPreviewImage.removeAttribute("src");
+      if (workEditPreviewName) workEditPreviewName.textContent = "";
+      return;
+    }
+    workEditPreviewImage.src = src;
+    workEditPreviewImage.alt = caption || "Artwork image";
+    if (workEditPreviewName) workEditPreviewName.textContent = caption || "";
+    workEditPreview.hidden = false;
+  }
+
+  function workEditShowCurrent() {
+    const image = workEditOriginal?.image || workEditOriginal?.preview || "";
+    workEditShowImage(image, image ? "Current artwork image" : "No artwork image yet — choose one to add it.");
+  }
+
+  function openWorkEditor(item) {
+    if (!workEditDialog || !workEditForm) return openEditor("projects", item);
+    workEditOriginal = clone(item);
+    workEditKey = item.id || item.slug || "";
+    workEditTitleInput.value = item.title || "";
+    workEditDescriptionInput.value = item.summary || item.description || "";
+    workEditCategoryInput.value = item.category || "";
+    const categories = [...new Set([
+      item.category,
+      ...(state.projects || []).map(project => project.category)
+    ].map(value => String(value || "").trim()).filter(Boolean))];
+    if (workEditCategoryOptions) {
+      workEditCategoryOptions.innerHTML = categories
+        .map(value => `<option value="${escapeHtml(value)}"></option>`).join("");
+    }
+    workEditClearFile();
+    workEditShowCurrent();
+    workEditSetStatus("");
+    workEditUploading = false;
+    workEditSubmit.disabled = false;
+    workEditSubmit.textContent = "Save changes";
+    workEditDialog.showModal();
+    window.setTimeout(() => workEditTitleInput?.focus({ preventScroll: true }), 40);
+  }
+
+  async function submitWorkEdit(event) {
+    event.preventDefault();
+    if (workEditUploading || !workEditOriginal) return;
+    const title = workEditTitleInput.value.trim();
+    const description = workEditDescriptionInput.value.trim();
+    const category = workEditCategoryInput.value.trim();
+    const file = workEditImageInput.files?.[0] || null;
+    if (!title) {
+      workEditSetStatus("Add an artwork title to continue.", "error");
+      workEditTitleInput.focus();
+      return;
+    }
+    if (file && !githubConnected) {
+      workEditSetStatus("Connect permanent publishing before uploading a new image.", "error");
+      openGitHubDialog();
+      return;
+    }
+
+    workEditUploading = true;
+    workEditSubmit.disabled = true;
+    workEditSubmit.textContent = file ? "Uploading…" : "Saving…";
+    try {
+      let imagePath = workEditOriginal.image || "";
+      if (file) {
+        workEditSetStatus("Uploading the new artwork image to Cloudflare R2…");
+        const [media] = await uploadStudioMedia([{ role: "cover", file, input: workEditImageInput }]);
+        if (!media?.path) throw new Error("The upload did not return an image path. Please try again.");
+        imagePath = media.path;
+      }
+
+      const list = state.projects;
+      const index = list.findIndex(project => (project.id || project.slug) === workEditKey);
+      if (index < 0) throw new Error("This artwork could not be found. Refresh the Studio and try again.");
+      const current = list[index];
+      const next = { ...current, title, category, summary: description };
+      if (imagePath) {
+        next.image = imagePath;
+        if (!current.preview || current.preview === (current.image || "")) next.preview = imagePath;
+      }
+      list[index] = next;
+      persist();
+      workEditDialog.close();
+      render();
+      showToast(`“${title}” saved. The public site is publishing.`);
+    } catch (error) {
+      const message = error?.message || "Could not save this artwork. Please try again.";
+      workEditSetStatus(message, "error");
+      showToast(message);
+    } finally {
+      workEditUploading = false;
+      workEditSubmit.disabled = false;
+      workEditSubmit.textContent = "Save changes";
+    }
+  }
+
+  function bindWorkEditor() {
+    if (!workEditDialog || !workEditForm) return;
+    workEditForm.addEventListener("submit", submitWorkEdit);
+    workEditImageInput.addEventListener("change", () => {
+      const file = workEditImageInput.files?.[0] || null;
+      workEditDrop.classList.remove("needs-file");
+      workEditClearObjectUrl();
+      if (!file) {
+        workEditDrop.classList.remove("has-file");
+        workEditShowCurrent();
+        return;
+      }
+      workEditPreviewUrl = URL.createObjectURL(file);
+      workEditDrop.classList.add("has-file");
+      workEditShowImage(workEditPreviewUrl, `${file.name} · ${(file.size / (1024 * 1024)).toFixed(2)} MB · replaces the image on save`);
+      workEditSetStatus("");
+    });
+    workEditDialog.addEventListener("click", event => {
+      if (event.target.closest("[data-work-edit='cancel']")) workEditDialog.close();
+    });
+    workEditDialog.addEventListener("close", () => {
+      if (!workEditUploading) {
+        workEditClearFile();
+        workEditShowImage("", "");
+        workEditSetStatus("");
+        workEditOriginal = null;
+      }
+    });
+    ["dragenter", "dragover"].forEach(type => {
+      workEditDrop.addEventListener(type, event => {
+        event.preventDefault();
+        workEditDrop.classList.add("is-dragging");
+      });
+    });
+    ["dragleave", "dragend"].forEach(type => {
+      workEditDrop.addEventListener(type, () => workEditDrop.classList.remove("is-dragging"));
+    });
+    workEditDrop.addEventListener("drop", event => {
+      event.preventDefault();
+      workEditDrop.classList.remove("is-dragging");
+      const file = event.dataTransfer?.files?.[0];
+      if (!file) return;
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      workEditImageInput.files = transfer.files;
+      workEditImageInput.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  }
+  bindWorkEditor();
+
   function creatingLabel(index) {
     return index < 0 ? "New content" : "Changes";
   }
@@ -1494,7 +1685,9 @@
     if (action === "move-item") return moveItem(page, id, button.dataset.targetId, button.dataset.direction === "down");
     if (action === "edit") {
       const { item } = collectionAndIndex(page, id);
-      if (item) openEditor(page, item);
+      if (!item) return;
+      if (page === "projects") return openWorkEditor(item);
+      openEditor(page, item);
       return;
     }
     if (action === "delete" || action === "delete-from-editor") return removeItem(page, id);

@@ -224,6 +224,46 @@
     </form>
   </dialog>
 
+  <!-- Simplified Curated Work editor: IMAGE + TITLE + DESCRIPTION + CATEGORY -->
+  <dialog class="quick-add-dialog work-edit-dialog" id="work-edit-dialog" aria-labelledby="work-edit-heading">
+    <form class="quick-add-form" id="work-edit-form" novalidate>
+      <header class="quick-add-head">
+        <p class="eyebrow">CURATED WORK / EDIT ARTWORK</p>
+        <h2 id="work-edit-heading">Edit artwork</h2>
+        <p>Image, title, description and category. Slug, year, gallery and every other setting stay exactly as they are.</p>
+      </header>
+      <div class="quick-add-fields">
+        <div class="quick-field quick-drop" id="work-edit-drop">
+          <span class="quick-label">Artwork image</span>
+          <input id="work-edit-image" name="image" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif">
+          <p class="quick-drop-hint">Drag &amp; drop a new image here, or browse to replace the current one. PNG, JPG, WEBP, AVIF or GIF up to 10 MB.</p>
+          <figure class="quick-preview" id="work-edit-preview" hidden>
+            <img id="work-edit-preview-img" alt="">
+            <figcaption id="work-edit-preview-name"></figcaption>
+          </figure>
+        </div>
+        <label class="quick-field" for="work-edit-title-input">
+          <span class="quick-label">Artwork title <em>required</em></span>
+          <input id="work-edit-title-input" name="title" type="text" maxlength="120" autocomplete="off" placeholder="Veiled Sorrow">
+        </label>
+        <label class="quick-field" for="work-edit-description">
+          <span class="quick-label">Description</span>
+          <textarea id="work-edit-description" name="description" rows="3" maxlength="1200" placeholder="A cinematic poster built around emotion, atmosphere and an expressive composition."></textarea>
+        </label>
+        <label class="quick-field" for="work-edit-category">
+          <span class="quick-label">Category</span>
+          <input id="work-edit-category" name="category" type="text" maxlength="80" autocomplete="off" list="work-edit-category-options" placeholder="Selected work">
+          <datalist id="work-edit-category-options"></datalist>
+        </label>
+      </div>
+      <p class="quick-add-status" id="work-edit-status" role="status" aria-live="polite"></p>
+      <div class="quick-add-actions">
+        <button class="button button-quiet" type="button" data-work-edit="cancel">Cancel</button>
+        <button class="button button-primary" type="submit" id="work-edit-submit">Save changes</button>
+      </div>
+    </form>
+  </dialog>
+
   <dialog class="editor-dialog" id="editor-dialog" aria-labelledby="editor-title">
     <div class="editor-inspector-header">
       <span class="inspector-badge">PROPERTY INSPECTOR</span>

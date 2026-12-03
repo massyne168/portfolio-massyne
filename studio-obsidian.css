@@ -2603,3 +2603,32 @@ body.pro-console .quick-add-actions .button[disabled] { opacity: .65; cursor: pr
   body.pro-console .quick-add-actions { flex-direction: column-reverse; }
   body.pro-console .quick-add-actions .button { width: 100%; }
 }
+
+/* --------------------------------------------------------------------------
+   SIMPLIFIED CURATED WORK EDITOR — IMAGE + TITLE + DESCRIPTION + CATEGORY
+   Reuses the Quick Add shell with a slightly wider preview of the artwork.
+   -------------------------------------------------------------------------- */
+body.pro-console .work-edit-dialog {
+  width: min(600px, calc(100vw - 32px));
+  max-height: min(94dvh, 900px);
+}
+body.pro-console .work-edit-dialog .quick-add-form { gap: 15px; }
+body.pro-console .work-edit-dialog .quick-add-head { padding-bottom: 13px; }
+body.pro-console .work-edit-dialog .quick-preview img {
+  width: 88px;
+  height: 88px;
+  object-fit: cover;
+}
+body.pro-console .work-edit-dialog .quick-preview figcaption {
+  max-width: 40ch;
+}
+body.pro-console .work-edit-dialog .quick-field input[type="text"] { max-width: 100%; }
+@media (max-width: 560px) {
+  /* Keep the four fields and both actions in one compact, unscrolled view. */
+  body.pro-console .work-edit-dialog .quick-add-form { gap: 12px; }
+  body.pro-console .work-edit-dialog .quick-add-head { gap: 6px; padding-bottom: 12px; }
+  body.pro-console .work-edit-dialog .quick-add-fields { gap: 11px; }
+  body.pro-console .work-edit-dialog .quick-add-actions { flex-direction: row; }
+  body.pro-console .work-edit-dialog .quick-add-actions .button { flex: 1 1 0; width: auto; min-width: 0; }
+}
+
