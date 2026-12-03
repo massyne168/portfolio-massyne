@@ -1498,6 +1498,22 @@ window.MASSYNE_STUDIO_CONTENT = {
       ],
       "details": [],
       "staticPage": false
+    },
+    {
+      "slug": "the-forgotten-princess",
+      "title": "THE FORGOTTEN PRINCESS",
+      "category": "Selected work",
+      "year": "2026",
+      "image": "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/studio-uploads/2026/12/b21d72a2-2582-41cd-adca-708a1439e1c3-design-works54.jpg",
+      "preview": "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/studio-uploads/2026/12/b21d72a2-2582-41cd-adca-708a1439e1c3-design-works54.jpg",
+      "focus": "",
+      "summary": "",
+      "number": "33",
+      "gallery": [],
+      "concept": "",
+      "direction": "",
+      "details": [],
+      "staticPage": false
     }
   ],
   "removedProjects": []
