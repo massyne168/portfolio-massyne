@@ -2,7 +2,7 @@
 export const WORK_ACCESS = {
   "schemaVersion": 1,
   "enabled": true,
-  "updatedAt": "2026-12-02T19:47:55Z",
+  "updatedAt": "2026-12-03T13:43:32.027Z",
   "texts": {
     "eyebrow": "PRIVATE WORK SESSION / 01",
     "title": "Selected work,",
