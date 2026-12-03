@@ -14,7 +14,7 @@
   const sendButton = document.getElementById("send-button");
   const chatStatus = document.getElementById("chat-status");
   let history = [];
-  let loadedFiles = [];
+  let loadedPaths = [];
 
   async function sessionRequest(options = {}) {
     const response = await fetch("/api/studio-access", { credentials: "same-origin", cache: "no-store", ...options });
@@ -67,8 +67,8 @@
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.message || "Could not load files.");
-    loadedFiles = data.files || [];
-    contextState.textContent = loadedFiles.length + " file(s) loaded from " + (data.branch || "Studio branch") + ".";
+    loadedPaths = (data.files || []).map(file => file.path);
+    contextState.textContent = loadedPaths.length + " file(s) selected from " + (data.branch || "Studio branch") + ".";
   }
   document.getElementById("load-context").addEventListener("click", async () => {
     try { await loadFiles(); } catch (error) { contextState.textContent = error.message; }
@@ -86,7 +86,7 @@
     try {
       const response = await fetch("/api/obsidian-chat", {
         method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "chat", messages: history.slice(-12), files: loadedFiles })
+        body: JSON.stringify({ action: "chat", messages: history.slice(-12), paths: loadedPaths })
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || "AI request failed.");
