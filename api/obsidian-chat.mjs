@@ -103,12 +103,18 @@ export default async function handler(req, res) {
     }
     messages.push({ role: item.role, content: item.content });
   }
-  const files = Array.isArray(body.files) ? body.files.slice(0, 4) : [];
-  const context = files.map(file => {
-    const path = safePath(file?.path);
-    if (!path || typeof file.content !== "string" || file.content.length > 80000) return "";
-    return "\n--- FILE: " + path + " ---\n" + file.content;
-  }).filter(Boolean).join("\n");
+  const requestedPaths = Array.isArray(body.paths) ? body.paths : [];
+  let files = [];
+  if (requestedPaths.length) {
+    if (!githubToken) return send(res, 503, { message: "GitHub file access is not configured in Vercel." });
+    try {
+      // Re-read source from GitHub on the server. Never trust browser-supplied file contents.
+      files = await readProjectFiles(requestedPaths, githubToken, branch);
+    } catch (error) {
+      return send(res, 400, { message: error.message || "Could not load project context." });
+    }
+  }
+  const context = files.map(file => "\n--- FILE: " + file.path + " ---\n" + file.content).join("\n");
 
   const systemPrompt = [
     "You are OBSIDIAN AI, a careful senior software engineering assistant for the MASSYNE portfolio repository.",
