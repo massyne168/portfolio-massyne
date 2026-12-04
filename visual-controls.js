@@ -10,7 +10,7 @@
   set(".hero-v2-description",{ "font-size":"calc(1rem * "+percent("hero-text-size")+")", "translate":px("hero-text-x")+" "+px("hero-text-y") });
   set("#top .section-head h2, #top .work-header .section-head h2",{ "font-size":"calc(1em * "+percent("section-title-size")+")", "translate":px("section-title-x")+" "+px("section-title-y") });
   root.style.setProperty("--work-card-scale",String(percent("work-card-scale") * (Number(root.style.getPropertyValue("--work-card-scale")) || 1.3)));
-  root.style.setProperty("--archive-card-scale",String(percent("archive-card-scale")));
+  root.style.setProperty("--archive-card-scale",String(1.3 * percent("archive-card-scale")));
   root.style.setProperty("--motion-card-scale",String(percent("motion-card-scale")));
   root.style.setProperty("--work-caption-scale",String(percent("work-caption-size")));
   root.style.setProperty("--vc-hero-title-scale",String(percent("hero-title-size")));
@@ -39,7 +39,7 @@
     set("#top .section-head h2, #top .work-header .section-head h2",{"font-size":"calc(1em * "+scale("sectionTitleSize")+")","translate":px("sectionTitleX")+" "+px("sectionTitleY")});
     const root=document.documentElement;
     root.style.setProperty("--work-card-scale",String(scale("workCardScale")*1.3));
-    root.style.setProperty("--archive-card-scale",String(scale("archiveCardScale")));
+    root.style.setProperty("--archive-card-scale",String(1.3 * scale("archiveCardScale")));
     root.style.setProperty("--motion-card-scale",String(scale("motionCardScale")));
     root.style.setProperty("--work-caption-scale",String(scale("workCaptionSize")));
     root.style.setProperty("--archive-caption-scale",String(scale("archiveCaptionSize")));
