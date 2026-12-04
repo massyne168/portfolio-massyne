@@ -9,7 +9,7 @@
 
   const emit = (reason = "navigation") => {
     const next = body.dataset.activePanel || active || "home";
-    if (next === active && reason !== "visibility") return;
+    if (next === active && reason !== "visibility" && reason !== "initial") return;
     active = next;
     sequence += 1;
     panels.forEach(panel => {
