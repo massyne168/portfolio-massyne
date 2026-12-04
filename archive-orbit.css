@@ -46,7 +46,7 @@
 #archive .archive-grid[data-orbit="3d"]>.archive-item {
   position:absolute!important;left:50%;top:50%;width:var(--carousel-card-width);height:auto;margin:0;padding:0!important;
   display:block!important;grid-column:auto;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;
-  transform-style:preserve-3d;backface-visibility:hidden;will-change:transform,opacity;cursor:pointer;transition:opacity .4s ease,visibility .4s ease;
+  transform-style:preserve-3d;backface-visibility:hidden;will-change:transform,opacity;cursor:pointer;transition:none;
 }
 #archive .archive-grid[data-orbit="3d"]>.archive-item img {
   display:block;width:100%;height:auto;aspect-ratio:var(--item-aspect,auto)!important;object-fit:contain!important;
