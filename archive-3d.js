@@ -48,9 +48,9 @@
     if(!card.querySelector(".archive-orbital-reflection")){const r=document.createElement("span");r.className="archive-orbital-reflection";r.setAttribute("aria-hidden","true");card.append(r)}
     if(!card.querySelector(".archive-orbital-sheen")){const r=document.createElement("span");r.className="archive-orbital-sheen";r.setAttribute("aria-hidden","true");card.append(r)}
     states.set(card,{x:0,y:0,z:0,tx:0,ty:0,tz:0});
-    card.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||!card.classList.contains("is-carousel-active"))return;const r=card.getBoundingClientRect();if(!r.width||!r.height)return;const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5,s=states.get(card);s.ty=x*8;s.tx=-y*8;s.tz=0;card.style.setProperty("--archive-sheen-x",((x+.5)*100)+"%");card.style.setProperty("--archive-sheen-y",((y+.5)*100)+"%")});
+    card.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||!card.classList.contains("is-carousel-active"))return;const r=card.getBoundingClientRect();if(!r.width||!r.height)return;const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;/* Keep the orbital transform stable on hover; only move the light sheen. */card.style.setProperty("--archive-sheen-x",((x+.5)*100)+"%");card.style.setProperty("--archive-sheen-y",((y+.5)*100)+"%")});
     card.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")card.classList.add("is-hovered")});
-    card.addEventListener("pointerleave",()=>{card.classList.remove("is-hovered");const s=states.get(card);s.tx=0;s.ty=0;s.tz=0});
+    card.addEventListener("pointerleave",()=>{card.classList.remove("is-hovered")});
   };
   all.forEach(init);
   const setCards=()=>{cards=all.filter(c=>!c.hidden&&!c.classList.contains("is-hidden"));count=cards.length;active=0;current=0;target=0;cards.forEach(c=>{c.style.visibility="";c.style.opacity="";c.style.pointerEvents="";c.removeAttribute("aria-hidden");c.tabIndex=0});grid.classList.add("carousel-ready");update();if(count){cards.forEach((card,i)=>{const s=states.get(card);if(s){s.x=s.y=s.z=s.tx=s.ty=s.tz=0}if(i<7)preloadCard(card)})}};
