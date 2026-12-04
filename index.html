@@ -893,7 +893,12 @@ html[data-theme] section#home-panel.hero-clean-split .hero-clean-right figcaptio
 
     <section class="section archive" id="archive">
       <div class="section-head split"><div><p class="eyebrow">06 / The archive</p><h2>More to<br><em>uncover.</em></h2></div><div class="filters" role="group" aria-label="Filter archive"><button class="active" data-filter="posters">Posters</button><button data-filter="identity">Identity</button><button data-filter="logos">Logos</button><button data-filter="experiments">Experiments</button></div></div>
-      <div class="archive-grid">
+      <div class="archive-orbital-controls">
+        <div class="archive-orbital-meta"><span class="archive-orbital-position">01 / 00</span><span class="archive-orbital-current">ARCHIVE / SELECTED WORK</span></div>
+        <div class="archive-orbital-actions"><button type="button" class="archive-orbital-prev" aria-label="Previous archive artwork">←</button><button type="button" class="archive-orbital-next" aria-label="Next archive artwork">→</button><button type="button" class="archive-orbital-play" aria-pressed="false">PAUSE</button></div>
+      </div>
+      <div class="archive-orbital-stage">
+      <div class="archive-grid" data-view="3d">
         <figure class="archive-item image-open cinematic-card" data-category="posters"><img src="https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/images/posters/yediiklim.webp" width="1920" height="1080" loading="lazy" decoding="async" fetchpriority="low" alt="Yediiklim — blue cultural association poster"><figcaption>Yediiklim<span>↗</span></figcaption></figure>
         <figure class="archive-item image-open cinematic-card" data-category="logos"><img src="https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/images/logos/exotic-roleplay.webp" width="1080" height="1080" loading="lazy" decoding="async" fetchpriority="low" alt="EXOTIC Roleplay — gold and white geometric logo"><figcaption>EXOTIC Roleplay / Logo<span>↗</span></figcaption></figure>
         <figure class="archive-item image-open cinematic-card" data-category="posters"><img src="https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/images/posters/exotic-roleplay.webp" width="1920" height="1080" loading="lazy" decoding="async" fetchpriority="low" alt="EXOTIC Roleplay — navy and gold community banner"><figcaption>EXOTIC Roleplay<span>↗</span></figcaption></figure>
@@ -924,6 +929,8 @@ html[data-theme] section#home-panel.hero-clean-split .hero-clean-right figcaptio
         <figure class="archive-item image-open cinematic-card" data-category="posters"><img src="https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/images/posters/toxic-chill-poster.jpg" loading="lazy" decoding="async" fetchpriority="low" alt="Toxic Chill poster with neon magenta lettering and green light"><figcaption>Toxic Chill / Poster<span>↗</span></figcaption></figure>
         <figure class="archive-item image-open cinematic-card" data-category="posters"><img src="https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/images/posters/massyne-poster.jpg" loading="lazy" decoding="async" fetchpriority="low" alt="MASSYNE metallic wordmark over a dark background with green accents"><figcaption>MASSYNE / Poster<span>↗</span></figcaption></figure>
         <figure class="archive-item image-open cinematic-card" data-category="posters"><img src="https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/images/posters/1upc-city-roleplay-banner.jpg" loading="lazy" decoding="async" fetchpriority="low" alt="1UPC City Roleplay blue banner with GTA San Andreas and Multi Theft Auto lettering"><figcaption>1UPC / City Roleplay Banner<span>↗</span></figcaption></figure>
+      </div>
+      <div class="archive-orbital-scrubber" role="slider" tabindex="0" aria-label="Browse archive artworks" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1"><div class="archive-orbital-track"><span class="archive-orbital-progress"></span><span class="archive-orbital-thumb"><i></i></span></div></div>
       </div>
     </section>
 <div class="section-flow" data-flow-target="services" aria-hidden="true"><div class="section-flow-line"></div><div class="section-flow-label"><span>UP NEXT / WHAT I DO</span><span>↓</span></div></div>
