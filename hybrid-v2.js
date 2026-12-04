@@ -46,39 +46,7 @@
       if (saved && MOODS[saved]) applyMood(saved);
     } catch (e) {}
 
-    // 2. Archive OS Floating Cursor Preview (only on desktop pointers)
-    if (window.matchMedia && window.matchMedia("(pointer: fine)").matches && !document.getElementById("hybrid-float-preview")) {
-      const floater = document.createElement("div");
-      floater.id = "hybrid-float-preview";
-      floater.innerHTML = '<img alt="Preview">';
-      document.body.appendChild(floater);
-      const floatImg = floater.querySelector("img");
 
-      document.addEventListener("mouseover", function (e) {
-        const row = e.target.closest("#archive .archive-item, #archive .archive-row, .archive-list-item");
-        if (!row) return;
-        const img = row.querySelector("img");
-        const src = (img && img.getAttribute("src")) || row.getAttribute("data-preview");
-        if (!src) return;
-        floatImg.src = src;
-        floater.classList.add("is-visible");
-      });
-
-      document.addEventListener("mousemove", function (e) {
-        if (!floater.classList.contains("is-visible")) return;
-        const x = Math.min(window.innerWidth - 260, e.clientX + 22);
-        const y = Math.min(window.innerHeight - 200, Math.max(72, e.clientY - 85));
-        floater.style.left = x + "px";
-        floater.style.top = y + "px";
-      });
-
-      document.addEventListener("mouseout", function (e) {
-        const row = e.target.closest("#archive .archive-item, #archive .archive-row, .archive-list-item");
-        if (row && (!e.relatedTarget || !row.contains(e.relatedTarget))) {
-          floater.classList.remove("is-visible");
-        }
-      });
-    }
   }
 
   if (document.readyState === "loading") {
