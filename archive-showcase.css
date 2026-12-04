@@ -133,3 +133,12 @@
 #archive .archive-orbital-thumb i{width:4px;height:4px;border-radius:50%;background:#ece9e1}
 @media(max-width:850px){#archive .archive-grid[data-view="3d"].carousel-ready{--archive-orbit-width:clamp(212px,67vw,262px);height:clamp(480px,78vw,560px)!important;min-height:480px;perspective:850px}#archive .archive-orbital-controls{align-items:flex-start;flex-direction:column;gap:12px}#archive .archive-orbital-actions{width:100%;justify-content:flex-end}#archive .archive-orbital-scrubber{width:100%;margin-top:14px}}
 @media(prefers-reduced-motion:reduce){#archive .archive-grid[data-view="3d"].carousel-ready>.archive-item{transition:none!important}}
+
+/* Final Archive alignment: keep filters above the carousel and controls in their own row. */
+#archive .archive-orbital-controls{width:min(100%,1040px);box-sizing:border-box;margin:8px auto 14px;min-height:40px}
+#archive .archive-orbital-stage{width:min(100%,1380px);margin:0 auto;padding:0 0 22px;box-sizing:border-box}
+#archive .archive-grid[data-view="3d"].carousel-ready{margin:0 auto!important;width:100%!important}
+#archive .archive-grid[data-view="3d"].carousel-ready>.archive-item{box-sizing:border-box}
+#archive .archive-orbital-scrubber{margin:12px auto 0}
+@media(min-width:851px){#archive .archive-orbital-controls{padding-inline:12px}#archive .archive-orbital-stage{padding-inline:0}}
+@media(max-width:850px){#archive .archive-orbital-controls{margin:12px auto 8px;min-height:0}#archive .archive-orbital-stage{width:100%;padding-inline:8px}}
