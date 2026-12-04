@@ -37,6 +37,7 @@
     services: "Services",
     profile: "Studio profile",
     appearance: "Site appearance",
+    "visual-controls": "Visual controls",
     "work-access": "Work session access",
     maintenance: "Global maintenance",
     "full-access": "Full access"
@@ -50,6 +51,7 @@
     services: "Studio disciplines presented on the public site.",
     profile: "Identity, contact routes and availability.",
     appearance: "Colors, background media and WORK artwork sizing.",
+    "visual-controls": "Private typography, layout and 3D tuning for the public portfolio.",
     "work-access": "Private work-session gate and access rules.",
     maintenance: "Global maintenance switch and public notice.",
     "full-access": "Direct repository file editor."
@@ -152,7 +154,8 @@
           position: ["center", "top", "bottom", "left", "right"].includes(source.position) ? source.position : DEFAULT_SITE_BACKGROUND.position
         };
       })(),
-      workArtworkSize: safeWorkSize(input.site?.workArtworkSize)
+      workArtworkSize: safeWorkSize(input.site?.workArtworkSize),
+      visualControls: normalizeVisualControls(input.site?.visualControls)
     },
     services: safeArray(input.services).map(item => ({ ...item })),
     motion: safeArray(input.motion).map(item => ({ ...item })),
@@ -837,6 +840,92 @@
     }
   }
 
+  const DEFAULT_VISUAL_CONTROLS = Object.freeze({
+    heroTitleSize: 100, heroTitleX: 0, heroTitleY: 0,
+    heroTextSize: 100, heroTextX: 0, heroTextY: 0,
+    sectionTitleSize: 100, sectionTitleX: 0, sectionTitleY: 0,
+    workCardScale: 100, archiveCardScale: 100, motionCardScale: 100,
+    workCardX: 0, workCardY: 0, archiveCardX: 0, archiveCardY: 0, motionCardX: 0, motionCardY: 0,
+    workCaptionSize: 100, archiveCaptionSize: 100,
+    threeDDepth: 100, threeDRotation: 100
+  });
+  function normalizeVisualControls(value) {
+    const source = value && typeof value === "object" ? value : {};
+    const result = {};
+    Object.entries(DEFAULT_VISUAL_CONTROLS).forEach(([key, fallback]) => {
+      const number = Number(source[key]);
+      const min = key.endsWith("X") || key.endsWith("Y") ? -120 : 50;
+      const max = key.endsWith("X") || key.endsWith("Y") ? 120 : 180;
+      result[key] = Number.isFinite(number) ? Math.min(max, Math.max(min, Math.round(number))) : fallback;
+    });
+    return result;
+  }
+  function renderVisualControls() {
+    const v = normalizeVisualControls(state.site.visualControls);
+    const range = (key, label, min, max, suffix = "%") => `
+      <label class="vc-control"><span><b>${label}</b><output for="vc-${key}">${v[key]}${suffix}</output></span>
+      <input id="vc-${key}" type="range" min="${min}" max="${max}" step="1" value="${v[key]}" data-visual-key="${key}"></label>`;
+    contentRoot.innerHTML = `
+      ${heading("STUDIO / VISUAL", "Visual controls", "Private design tuning. Changes affect the public presentation only after you save and publish.")}
+      <div class="vc-layout">
+        <section class="form-panel vc-panel"><div class="vc-panel-head"><span class="eyebrow">01 / TYPOGRAPHY</span><h2>Text & titles</h2><p>Adjust scale and placement without editing code.</p></div>
+          <div class="vc-group"><h3>Hero title</h3>${range("heroTitleSize","Font size",70,150)}${range("heroTitleX","Position X",-120,120,"px")}${range("heroTitleY","Position Y",-120,120,"px")}</div>
+          <div class="vc-group"><h3>Hero description</h3>${range("heroTextSize","Font size",70,150)}${range("heroTextX","Position X",-120,120,"px")}${range("heroTextY","Position Y",-120,120,"px")}</div>
+          <div class="vc-group"><h3>Section titles</h3>${range("sectionTitleSize","Font size",70,150)}${range("sectionTitleX","Position X",-120,120,"px")}${range("sectionTitleY","Position Y",-120,120,"px")}</div>
+        </section>
+        <section class="form-panel vc-panel"><div class="vc-panel-head"><span class="eyebrow">02 / ARTWORK</span><h2>Design scale</h2><p>Control the size of visual work cards across the site.</p></div>
+          <div class="vc-group"><h3>Curated Works / WORK</h3>${range("workCardScale","Card scale",70,150)}${range("workCardX","Stage position X",-120,120,"px")}${range("workCardY","Stage position Y",-120,120,"px")}${range("workCaptionSize","Title & caption size",70,150)}</div>
+          <div class="vc-group"><h3>Archive</h3>${range("archiveCardScale","Card scale",70,150)}${range("archiveCardX","Stage position X",-120,120,"px")}${range("archiveCardY","Stage position Y",-120,120,"px")}${range("archiveCaptionSize","Title & caption size",70,150)}</div>
+          <div class="vc-group"><h3>Motion</h3>${range("motionCardScale","Card scale",70,150)}${range("motionCardX","Stage position X",-120,120,"px")}${range("motionCardY","Stage position Y",-120,120,"px")}</div>
+          <div class="vc-group"><h3>3D engine</h3>${range("threeDDepth","Orbital depth",60,150)}${range("threeDRotation","3D rotation intensity",60,150)}</div>
+        </section>
+        <section class="vc-preview-panel"><div><span class="eyebrow">03 / LIVE PREVIEW</span><h2>Changes preview instantly</h2><p>Preview is local to this Studio session until saved. The public site receives only the saved settings — never this control panel.</p></div>
+          <div class="vc-preview-stage"><span class="vc-preview-kicker">MASSYNE / CREATIVE DIRECTION</span><strong>DESIGN<br><em>WITH PURPOSE.</em></strong><p>Typography, composition and depth — tuned from one private console.</p><div class="vc-preview-cards"><i></i><i></i><i></i></div></div>
+          <div class="vc-actions"><button class="button button-quiet" type="button" data-visual-action="reset">Reset defaults</button><button class="button button-primary" type="button" data-visual-action="save">Save visual settings</button></div>
+          <p class="vc-note" role="status" aria-live="polite" id="vc-status">Adjust sliders to preview. Save to publish.</p>
+        </section>
+      </div>`;
+    applyVisualPreview(v);
+  }
+  function applyVisualPreview(value) {
+    const v = normalizeVisualControls(value);
+    const root = document.documentElement;
+    Object.entries(v).forEach(([key, number]) => root.style.setProperty("--vc-" + key.replace(/[A-Z]/g, m => "-" + m.toLowerCase()), number));
+    const stage = document.querySelector(".vc-preview-stage");
+    if (stage) {
+      stage.style.setProperty("--vc-preview-title-scale", v.heroTitleSize / 100);
+      stage.style.setProperty("--vc-preview-x", v.heroTitleX + "px");
+      stage.style.setProperty("--vc-preview-y", v.heroTitleY + "px");
+      stage.style.setProperty("--vc-preview-card-scale", v.workCardScale / 100);
+    }
+  }
+  function handleVisualInput(event) {
+    const input = event.target.closest("[data-visual-key]");
+    if (!input) return;
+    const values = normalizeVisualControls(state.site.visualControls);
+    values[input.dataset.visualKey] = Number(input.value);
+    state.site.visualControls = values;
+    const output = contentRoot.querySelector('output[for="' + input.id + '"]');
+    if (output) output.textContent = input.value + (input.dataset.visualKey.endsWith("X") || input.dataset.visualKey.endsWith("Y") ? "px" : "%");
+    applyVisualPreview(values);
+    const status = document.getElementById("vc-status");
+    if (status) status.textContent = "Preview updated locally — save to publish these settings.";
+  }
+  function handleVisualAction(action) {
+    if (action === "reset") {
+      state.site.visualControls = { ...DEFAULT_VISUAL_CONTROLS };
+      renderVisualControls();
+      return;
+    }
+    if (action === "save") {
+      state.site.visualControls = normalizeVisualControls(state.site.visualControls);
+      persist("Visual controls saved", true);
+      const status = document.getElementById("vc-status");
+      if (status) status.textContent = "Saved to Studio. Publishing to the public site…";
+      showToast("Visual settings saved. The public site is updating.");
+    }
+  }
+
   function render() {
     pageTitle.textContent = titles[activePage] || "Overview";
     if (pageDescription) pageDescription.textContent = descriptions[activePage] || "";
@@ -853,6 +942,7 @@
     if (activePage === "overview") contentRoot.innerHTML = renderOverview();
     else if (activePage === "profile") renderProfile();
     else if (activePage === "appearance") renderAppearance();
+    else if (activePage === "visual-controls") renderVisualControls();
     else if (activePage === "work-access") renderWorkAccess();
     else if (activePage === "maintenance") renderMaintenance();
     else renderCollectionPage(activePage);
@@ -1761,10 +1851,13 @@
       render();
       return;
     }
+    const visualButton = event.target.closest("[data-visual-action]");
+    if (visualButton) { handleVisualAction(visualButton.dataset.visualAction); return; }
     const button = event.target.closest("[data-action]");
     if (button) handleAction(button);
   });
   document.addEventListener("input", event => {
+    if (activePage === "visual-controls") handleVisualInput(event);
     if (event.target.id === "collection-search") renderCollection(activePage);
     if (activePage === "work-access") handleWorkAccessInput(event);
   });

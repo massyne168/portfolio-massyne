@@ -255,6 +255,9 @@
         ? Math.min(540, window.innerWidth * 0.82)
         : Math.min(960, Math.max(500, window.innerWidth * 0.58));
       const stepAngle = isMobile ? 32 : 29; // deg
+      const visualStyle = getComputedStyle(document.documentElement);
+      const depthScale = Math.max(0.6, Math.min(1.5, Number(visualStyle.getPropertyValue("--visual-3d-depth")) || 1));
+      const rotationScale = Math.max(0.6, Math.min(1.5, Number(visualStyle.getPropertyValue("--visual-3d-rotation")) || 1));
       const isReduced = motion.matches;
 
       let closestIdx = 0;
@@ -294,10 +297,10 @@
         // z = (Math.cos(angleRad) - 1) * radius * 1.24 + centerBoost
         // rotY = -angleDeg * 1.28
         // Floating 3D levitation = Math.sin(t + idx * 1.15) * 4.5px
-        const centerBoost = Math.max(0, 1 - absOffset) * 120;
+        const centerBoost = Math.max(0, 1 - absOffset) * 120 * depthScale;
         const x = Math.sin(angleRad) * radius;
-        const z = (Math.cos(angleRad) - 1) * radius * 1.24 + centerBoost;
-        const rotY = -angleDeg * 1.28;
+        const z = (Math.cos(angleRad) - 1) * radius * 1.24 * depthScale + centerBoost;
+        const rotY = -angleDeg * 1.28 * rotationScale;
         const levitation = isReduced ? 0 : Math.sin(time * 2.2 + index * 1.15) * 4.5;
 
         const isCenter = absOffset < 0.45;
