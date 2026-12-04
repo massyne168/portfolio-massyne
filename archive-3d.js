@@ -17,6 +17,8 @@
   const dialog=document.querySelector(".lightbox");
   let cards=all.filter(x=>!x.hidden),count=cards.length,active=0,current=0,target=0,visible=false,hover=false,paused=reduced.matches,drag=null,scrubbing=false,raf=0,timer=0,lastInput=0,wheelAt=0;
   const states=new WeakMap();
+  // Keep hover coordinates tied to the pre-transform card bounds to prevent feedback drift.
+  const hoverBounds=new WeakMap();
   const label=card=>card.querySelector("figcaption")?.childNodes?.[0]?.textContent?.trim()||"Archive artwork";
   const nearest=(i,center)=>{let d=(i-center)%count;if(d>count/2)d-=count;if(d< -count/2)d+=count;return d};
   const act=()=>{lastInput=performance.now()};
@@ -48,9 +50,9 @@
     if(!card.querySelector(".orbital-floor-reflection")){const r=document.createElement("span");r.className="orbital-floor-reflection";r.setAttribute("aria-hidden","true");card.append(r)}
     if(!card.querySelector(".orbital-card-sheen")){const r=document.createElement("span");r.className="orbital-card-sheen";r.setAttribute("aria-hidden","true");card.append(r)}
     states.set(card,{tiltX:0,tiltY:0,liftZ:0,targetTiltX:0,targetTiltY:0,targetLiftZ:0});
-    card.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||(drag&&drag.moving))return;const r=card.getBoundingClientRect();if(!r.width||!r.height)return;const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5,s=states.get(card);if(s){s.targetTiltY=px*24;s.targetTiltX=-py*24;s.targetLiftZ=46}card.style.setProperty("--sheen-x",((px+.5)*100)+"%");card.style.setProperty("--sheen-y",((py+.5)*100)+"%")});
-    card.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"){card.classList.add("is-hovered");hover=true}});
-    card.addEventListener("pointerleave",()=>{const s=states.get(card);if(s){s.targetTiltX=0;s.targetTiltY=0;s.targetLiftZ=0}card.classList.remove("is-hovered");hover=false});
+    card.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||(drag&&drag.moving))return;const r=hoverBounds.get(card)||card.getBoundingClientRect();if(!r.width||!r.height)return;const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5,s=states.get(card);if(s){s.targetTiltY=px*24;s.targetTiltX=-py*24;s.targetLiftZ=46}card.style.setProperty("--sheen-x",((px+.5)*100)+"%");card.style.setProperty("--sheen-y",((py+.5)*100)+"%")});
+    card.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"){hoverBounds.set(card,card.getBoundingClientRect());card.classList.add("is-hovered");hover=true}});
+    card.addEventListener("pointerleave",()=>{hoverBounds.delete(card);const s=states.get(card);if(s){s.targetTiltX=0;s.targetTiltY=0;s.targetLiftZ=0}card.classList.remove("is-hovered");hover=false});
   };
   all.forEach(init);
   const setCards=()=>{cards=all.filter(c=>!c.hidden&&!c.classList.contains("is-hidden"));count=cards.length;active=0;current=0;target=0;cards.forEach(c=>{c.style.visibility="";c.style.opacity="";c.style.pointerEvents="";c.removeAttribute("aria-hidden");c.tabIndex=0});grid.classList.add("carousel-ready");update();if(count){cards.forEach((card,i)=>{const s=states.get(card);if(s){s.tiltX=s.tiltY=s.liftZ=s.targetTiltX=s.targetTiltY=s.targetLiftZ=0}if(i<7)preloadCard(card)})}};
