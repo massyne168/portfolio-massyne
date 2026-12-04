@@ -42,11 +42,11 @@
   const init=card=>{
     const img=card.querySelector("img");
     if(img){img.decoding="async";if(card===all[0])preloadCard(card);}
-    const ratio=()=>{if(img?.naturalWidth&&img?.naturalHeight)card.style.setProperty("--item-aspect",img.naturalWidth+" / "+img.naturalHeight)};
+    const ratio=()=>{if(img?.naturalWidth&&img?.naturalHeight){card.style.setProperty("--item-aspect",img.naturalWidth+" / "+img.naturalHeight);card.style.setProperty("--item-ratio",(img.naturalWidth/img.naturalHeight).toFixed(4))}};
     if(img?.complete)ratio();else img?.addEventListener("load",ratio,{once:true});
-    if(!card.querySelector(".archive-orbital-reticles")){const r=document.createElement("span");r.className="archive-orbital-reticles";r.setAttribute("aria-hidden","true");r.innerHTML="<i></i><i></i><i></i><i></i>";card.append(r)}
-    if(!card.querySelector(".archive-orbital-reflection")){const r=document.createElement("span");r.className="archive-orbital-reflection";r.setAttribute("aria-hidden","true");card.append(r)}
-    if(!card.querySelector(".archive-orbital-sheen")){const r=document.createElement("span");r.className="archive-orbital-sheen";r.setAttribute("aria-hidden","true");card.append(r)}
+    if(!card.querySelector(".orbital-reticles")){const r=document.createElement("span");r.className="orbital-reticles";r.setAttribute("aria-hidden","true");r.innerHTML="<i></i><i></i><i></i><i></i>";card.append(r)}
+    if(!card.querySelector(".orbital-floor-reflection")){const r=document.createElement("span");r.className="orbital-floor-reflection";r.setAttribute("aria-hidden","true");card.append(r)}
+    if(!card.querySelector(".orbital-card-sheen")){const r=document.createElement("span");r.className="orbital-card-sheen";r.setAttribute("aria-hidden","true");card.append(r)}
     states.set(card,{tiltX:0,tiltY:0,liftZ:0,targetTiltX:0,targetTiltY:0,targetLiftZ:0});
     card.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||(drag&&drag.moving))return;const r=card.getBoundingClientRect();if(!r.width||!r.height)return;const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5,s=states.get(card);if(s){s.targetTiltY=px*24;s.targetTiltX=-py*24;s.targetLiftZ=46}card.style.setProperty("--sheen-x",((px+.5)*100)+"%");card.style.setProperty("--sheen-y",((py+.5)*100)+"%")});
     card.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"){card.classList.add("is-hovered");hover=true}});
