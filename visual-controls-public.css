@@ -12,3 +12,16 @@
 #work .curated-stage{translate:var(--vc-work-card-x,0px) var(--vc-work-card-y,0px)}
 #archive .archive-stage{translate:var(--vc-archive-card-x,0px) var(--vc-archive-card-y,0px)}
 .motion-project-grid{translate:var(--vc-motion-card-x,0px) var(--vc-motion-card-y,0px)}
+
+
+/* Archive 3D — remove the intrusive hover call-to-action.
+   Keep the artwork itself clickable through the existing image preview behavior. */
+#archive .archive-grid[data-orbit="3d"] .archive-item::before,
+#archive .archive-grid[data-orbit="3d"] .archive-item::after,
+#archive .archive-grid[data-orbit="3d"] .archive-item :is(a, button, [role="link"], .view-project, .project-overlay, .archive-view-link) {
+  display: none !important;
+  content: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
