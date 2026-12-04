@@ -7,8 +7,7 @@
   const boot=()=>{
   const all=[...grid.querySelectorAll(":scope > .archive-item")];
   if(!all.length)return false;
-  /* The 3D layout is intentionally opt-in: activate it before the first frame. */
-  grid.classList.add("carousel-ready");
+  /* Keep the masonry fallback visible until the 3D engine is fully initialized. */
   const $=s=>stage.querySelector(s);
   const prev=$(".archive-orbital-prev"),next=$(".archive-orbital-next"),play=$(".archive-orbital-play");
   const position=$(".archive-orbital-position"),name=$(".archive-orbital-current");
@@ -51,7 +50,7 @@
     states.set(card,{tiltX:0,tiltY:0,liftZ:0,targetTiltX:0,targetTiltY:0,targetLiftZ:0});
   };
   all.forEach(init);
-  const setCards=()=>{cards=all.filter(c=>!c.hidden&&!c.classList.contains("is-hidden"));count=cards.length;active=0;current=0;target=0;cards.forEach(c=>{c.style.visibility="";c.style.opacity="";c.style.pointerEvents="";c.removeAttribute("aria-hidden");c.tabIndex=0});grid.classList.add("carousel-ready");update();if(count){cards.forEach((card,i)=>{const s=states.get(card);if(s){s.tiltX=s.tiltY=s.liftZ=s.targetTiltX=s.targetTiltY=s.targetLiftZ=0}if(i<7)preloadCard(card)})}};
+  const setCards=()=>{cards=all.filter(c=>!c.hidden&&!c.classList.contains("is-hidden"));count=cards.length;active=0;current=0;target=0;cards.forEach(c=>{c.style.visibility="";c.style.opacity="";c.style.pointerEvents="";c.removeAttribute("aria-hidden");c.tabIndex=0});update();if(count){cards.forEach((card,i)=>{const s=states.get(card);if(s){s.tiltX=s.tiltY=s.liftZ=s.targetTiltX=s.targetTiltY=s.targetLiftZ=0}if(i<7)preloadCard(card)})}};
   const paint=(t)=>{
     if(visible&&!document.hidden&&count){
       const time=t*.001;let diff=target-current;diff=((diff+count*1.5)%count)-count*.5;
@@ -90,7 +89,9 @@
   if("IntersectionObserver"in window){new IntersectionObserver(entries=>{visible=entries.some(e=>e.isIntersecting);if(visible&&!raf)raf=requestAnimationFrame(paint)} ,{threshold:.12}).observe(stage)}else{visible=true;raf=requestAnimationFrame(paint)}
   reduced.addEventListener?.("change",()=>{paused=reduced.matches;syncTimer()});
   document.addEventListener("visibilitychange",()=>{syncTimer();if(!document.hidden&&visible&&!raf)raf=requestAnimationFrame(paint)});
-  setCards();syncTimer();if(!raf&&visible)raf=requestAnimationFrame(paint);
+  setCards();
+  grid.classList.add("carousel-ready");
+  syncTimer();if(!raf&&visible)raf=requestAnimationFrame(paint);
   return true;
   };
   if(!boot()){
