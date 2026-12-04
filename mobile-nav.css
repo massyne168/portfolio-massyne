@@ -555,3 +555,44 @@
 @media (prefers-reduced-motion: reduce) {
   .mobile-bottom-nav a { transform: none !important; opacity: 1; }
 }
+
+
+/* HOME HERO tools row — mobile scroll layout. */
+@media(max-width:850px){
+  body.section-view-ready.mobile-scroll-flow #home-panel .hero-v2-subtitle{
+    margin:11px 0 0;
+    font-size:1rem;
+    line-height:1.5;
+  }
+  body.section-view-ready.mobile-scroll-flow #home-panel .hero-v2-description{
+    margin-top:8px;
+    font-size:.93rem;
+    line-height:1.62;
+  }
+  body.section-view-ready.mobile-scroll-flow #home-panel .hero-tools{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:8px;
+    width:100%;
+    margin-top:16px;
+  }
+  body.section-view-ready.mobile-scroll-flow #home-panel .hero-tools-label{
+    padding:0;
+    font-size:.57rem;
+  }
+  body.section-view-ready.mobile-scroll-flow #home-panel .hero-tools-list{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+    width:100%;
+    margin:0;
+    padding:0;
+    list-style:none;
+  }
+  body.section-view-ready.mobile-scroll-flow #home-panel .hero-tools-list li{
+    padding:6px 9px;
+    font-size:.6rem;
+    white-space:nowrap;
+  }
+}
