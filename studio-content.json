@@ -31,9 +31,9 @@
     },
     "workArtworkSize": 130,
     "visualControls": {
-      "heroTitleSize": 90,
-      "heroTitleX": 22,
-      "heroTitleY": 48,
+      "heroTitleSize": 85,
+      "heroTitleX": 0,
+      "heroTitleY": 0,
       "heroTextSize": 92,
       "heroTextX": -2,
       "heroTextY": 29,
