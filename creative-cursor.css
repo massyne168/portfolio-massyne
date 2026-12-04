@@ -19,3 +19,7 @@
 .lightbox.archive-fullscreen button{position:fixed;z-index:2;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));width:44px;height:44px;padding:0;display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(12,12,15,.72);color:#fff;font:400 28px/1 var(--body,Arial);backdrop-filter:blur(12px)}
 .lightbox.archive-fullscreen p{left:22px;bottom:max(12px,env(safe-area-inset-bottom));padding:8px 12px;border:1px solid rgba(255,255,255,.14);border-radius:2px;background:rgba(5,5,7,.6);color:rgba(255,255,255,.75)}
 @media(max-width:600px){.lightbox.archive-fullscreen img{object-fit:contain}.lightbox.archive-fullscreen button{top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}}
+
+/* No duplicate hover preview/cursor prompt over Archive artwork; click opens the full artwork. */
+.creative-cursor.is-archive{opacity:0!important;visibility:hidden!important}
+#archive .archive-grid[data-view="3d"].carousel-ready>.archive-item:hover{transform:none!important;box-shadow:none!important}
