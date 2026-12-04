@@ -76,7 +76,6 @@
   const canPlay=()=>visible&&!document.hidden&&!reduced.matches&&!paused&&!hover&&!scrubbing&&performance.now()-lastInput>6500&&!dialog?.open;
   const syncTimer=()=>{clearInterval(timer);if(!paused&&!reduced.matches)timer=setInterval(()=>{if(canPlay())target=(target+1)%count},3900);if(play){play.hidden=reduced.matches;play.textContent=paused?"PLAY":"PAUSE";play.setAttribute("aria-pressed",String(paused))}};
   play?.addEventListener("click",()=>{paused=!paused;act();syncTimer()});
-  grid.addEventListener("click",e=>{const card=e.target.closest(".archive-item");if(!card)return;const i=cards.indexOf(card);if(i<0)return;const off=nearest(i,current);if(Math.abs(off)>.45){e.preventDefault();e.stopPropagation();go(current+off)}},true);
   grid.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:target,moving:false};act()});
   grid.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moving&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15){drag.moving=true;grid.classList.add("is-dragging");try{grid.setPointerCapture(e.pointerId)}catch(_){}}if(drag.moving){target=drag.start-dx/(innerWidth<=850?210:320);e.preventDefault()}});
   const end=e=>{if(!drag||drag.id!==e.pointerId)return;if(drag.moving)target=Math.round(target);drag=null;grid.classList.remove("is-dragging")};grid.addEventListener("pointerup",end);grid.addEventListener("pointercancel",end);grid.addEventListener("lostpointercapture",end);
