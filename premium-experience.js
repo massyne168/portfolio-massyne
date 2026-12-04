@@ -90,6 +90,9 @@
     range.addEventListener('pointerdown', stop);
     range.addEventListener('keydown', stop);
     document.addEventListener('visibilitychange', () => { if(document.hidden) stop(); });
+    document.addEventListener('massyne:sessionchange', event => {
+      if (event.detail.key !== 'identity') stop();
+    });
   }
 
   // Use container fullscreen so the original controls remain available.

@@ -19,6 +19,7 @@
    const card=event.target.closest?.(".project.image-open, .archive-item.image-open, .spotlight-card, .case-related-card");
    const dragging=Boolean(event.buttons||card?.closest(".project-grid.is-dragging"));
    cursor.classList.toggle("is-project",Boolean(card&&!dragging));
+   cursor.classList.toggle("is-archive",Boolean(card?.matches(".archive-item")&&!dragging));
  },{passive:true});
  document.addEventListener("pointerdown",()=>cursor.classList.remove("is-project"),{passive:true});
  document.addEventListener("pointerout",event=>{if(!event.relatedTarget)cursor.classList.remove("is-visible")},{passive:true});
