@@ -56,7 +56,6 @@
     scrubber.setAttribute("aria-valuemax",String(count));
     scrubber.setAttribute("aria-valuenow",String(safe+1));
   };
-  const decodedImages=new WeakSet();
   const imagePromises=new WeakMap();
   const preloadImage=card=>{
     const img=card?.querySelector("img");
@@ -64,7 +63,7 @@
     if(imagePromises.has(img))return imagePromises.get(img);
     img.loading="eager";
     img.decoding="async";
-    if(img.complete&&img.naturalWidth){decodedImages.add(img);return Promise.resolve(true)}
+    if(img.complete&&img.naturalWidth){return Promise.resolve(true)}
     const ready=()=>{if(img.naturalWidth){decodedImages.add(img);card.style.setProperty("--item-aspect",img.naturalWidth+" / "+img.naturalHeight)}};
     const promise=(img.decode?img.decode():new Promise((resolve,reject)=>{img.addEventListener("load",resolve,{once:true});img.addEventListener("error",reject,{once:true})}))
       .then(()=>{ready();return true}).catch(()=>false);
@@ -158,7 +157,7 @@
   grid.addEventListener("keydown",event=>{if(event.key==="ArrowRight"||event.key==="ArrowLeft"){event.preventDefault();go(targetPos+(event.key==="ArrowRight"?1:-1))}else if(event.key==="Home"||event.key==="End"){event.preventDefault();go(event.key==="Home"?0:count-1)}});
   grid.addEventListener("click",event=>{if(performance.now()<suppressClickUntil){event.preventDefault();event.stopImmediatePropagation();return}const card=event.target.closest(".archive-item"),index=cards.indexOf(card);if(index>=0&&Math.abs(nearest(index,currentPos))>.45){event.preventDefault();event.stopImmediatePropagation();go(Math.round(currentPos+nearest(index,currentPos)))}},true);
   grid.addEventListener("pointerdown",event=>{if(event.button!==0||event.target.closest("button,a"))return;drag={id:event.pointerId,x:event.clientX,y:event.clientY,start:targetPos,moving:false,dx:0};userAction()});
-  grid.addEventListener("pointermove",event=>{if(!drag||drag.id!==event.pointerId)return;const dx=event.clientX-drag.x,dy=event.clientY-drag.y;if(!drag.moving&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15){drag.moving=true;grid.classList.add("is-dragging");try{grid.setPointerCapture(event.pointerId)}catch{}}if(drag.moving){drag.dx=dx;targetPos=drag.start-dx/(innerWidth<=850?210:320);schedule();if(event.cancelable)event.preventDefault()}});
+  grid.addEventListener("pointermove",event=>{if(!drag||drag.id!==event.pointerId)return;const dx=event.clientX-drag.x,dy=event.clientY-drag.y;if(!drag.moving&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15){drag.moving=true;grid.classList.add("is-dragging");try{grid.setPointerCapture(event.pointerId)}catch{}}if(drag.moving){drag.dx=dx;targetPos=drag.start-dx/(innerWidth<=850?210:320);const upcoming=Math.round(targetPos);[-1,0,1,2,3].forEach(delta=>preloadImage(cards[(upcoming+delta+count)%count]));schedule();if(event.cancelable)event.preventDefault()}});
   const finish=event=>{if(!drag||drag.id!==event.pointerId)return;const old=drag;drag=null;grid.classList.remove("is-dragging");if(old.moving){suppressClickUntil=performance.now()+350;targetPos=Math.round(targetPos)}try{if(grid.hasPointerCapture(event.pointerId))grid.releasePointerCapture(event.pointerId)}catch{}};
   grid.addEventListener("pointerup",finish);grid.addEventListener("pointercancel",finish);grid.addEventListener("lostpointercapture",finish);
   grid.addEventListener("wheel",event=>{if(Math.abs(event.deltaX)<=Math.abs(event.deltaY)*1.15)return;event.preventDefault();const now=performance.now();if(now-wheelAt<380)return;wheelAt=now;go(targetPos+Math.sign(event.deltaX))},{passive:false});
