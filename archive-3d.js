@@ -39,14 +39,14 @@
   all.forEach(init);
   const setCards=()=>{cards=all.filter(c=>!c.hidden&&!c.classList.contains("is-hidden"));count=cards.length;active=0;current=0;target=0;cards.forEach(c=>{c.style.visibility="";c.style.opacity="";c.style.pointerEvents=""});update();};
   const paint=(t)=>{
-    if(visible&&!document.hidden&&count&&!reduced.matches){
+    if(visible&&!document.hidden&&count){
       const time=t*.001;let diff=target-current;diff=((diff+count*1.5)%count)-count*.5;
       current=Math.abs(diff)>.0005?current+diff*.068:target;current=((current%count)+count)%count;
       const mobile=innerWidth<=850,radius=mobile?Math.min(540,innerWidth*.82):Math.min(960,Math.max(500,innerWidth*.58));
       const root=getComputedStyle(document.documentElement),depth=Math.max(.6,Math.min(1.5,Number(root.getPropertyValue("--visual-3d-depth"))||1)),rotation=Math.max(.6,Math.min(1.5,Number(root.getPropertyValue("--visual-3d-rotation"))||1));
       let closest=0,min=Infinity;
       cards.forEach((card,i)=>{const s=states.get(card);if(!s)return;s.x+=(s.tx-s.x)*.08;s.y+=(s.ty-s.y)*.08;s.z+=(s.tz-s.z)*.08;const off=nearest(i,current),abs=Math.abs(off);if(abs<min){min=abs;closest=i}if(abs>3.35){card.style.opacity="0";card.style.visibility="hidden";card.style.pointerEvents="none";return}
-        const angle=off*(mobile?32:29)*Math.PI/180,boost=Math.max(0,1-abs)*120*depth,x=Math.sin(angle)*radius,z=(Math.cos(angle)-1)*radius*1.24*depth+boost,rot=-angle*180/Math.PI*1.28*rotation,lev=Math.sin(time*2.2+i*1.15)*4.5;
+        const angle=off*(mobile?32:29)*Math.PI/180,boost=Math.max(0,1-abs)*120*depth,x=Math.sin(angle)*radius,z=(Math.cos(angle)-1)*radius*1.24*depth+boost,rot=-angle*180/Math.PI*1.28*rotation,lev=reduced.matches?0:Math.sin(time*2.2+i*1.15)*4.5;
         card.style.visibility="visible";card.style.pointerEvents=abs<2.5?"auto":"none";card.style.zIndex=String(100-Math.round(abs*15));card.style.opacity=(abs<=1.5?1:Math.max(0,1-(abs-1.5)/1.7)).toFixed(3);
         card.style.transform="translate3d(calc(-50% + "+x.toFixed(1)+"px),calc(-50% + "+lev.toFixed(1)+"px),"+(z+s.z).toFixed(1)+"px) rotateX("+s.x.toFixed(2)+"deg) rotateY("+(rot+s.y).toFixed(2)+"deg)";
         card.classList.toggle("is-carousel-active",abs<.45);card.setAttribute("aria-hidden",String(abs>=.45));card.tabIndex=abs<.45?0:-1;
@@ -54,7 +54,7 @@
       if(closest!==active){active=closest;update()}
       const pct=count>1?current/(count-1)*100:100;if(progress)progress.style.width=pct+"%";if(thumb)thumb.style.left=pct+"%";
     }
-    raf=requestAnimationFrame(paint);
+    if(visible&&!document.hidden)raf=requestAnimationFrame(paint);else raf=0;
   };
   const go=n=>{if(!count)return;act();target=((Math.round(n)%count)+count)%count};
   prev?.addEventListener("click",()=>go(target-1));next?.addEventListener("click",()=>go(target+1));
@@ -74,6 +74,6 @@
   grid.addEventListener("archivefilterchange",()=>{setCards();syncTimer()});
   if("IntersectionObserver"in window){new IntersectionObserver(entries=>{visible=entries.some(e=>e.isIntersecting);if(visible&&!raf)raf=requestAnimationFrame(paint)} ,{threshold:.12}).observe(stage)}else{visible=true;raf=requestAnimationFrame(paint)}
   reduced.addEventListener?.("change",()=>{paused=reduced.matches;syncTimer()});
-  document.addEventListener("visibilitychange",syncTimer);
+  document.addEventListener("visibilitychange",()=>{syncTimer();if(!document.hidden&&visible&&!raf)raf=requestAnimationFrame(paint)});
   setCards();syncTimer();if(!raf&&visible)raf=requestAnimationFrame(paint);
 })();
