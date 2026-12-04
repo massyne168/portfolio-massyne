@@ -841,6 +841,7 @@
   }
 
   const DEFAULT_VISUAL_CONTROLS = Object.freeze({
+    allTitlesSize: 100, allTextSize: 100,
     heroTitleSize: 100, heroTitleX: 0, heroTitleY: 0,
     heroTextSize: 100, heroTextX: 0, heroTextY: 0,
     sectionTitleSize: 100, sectionTitleX: 0, sectionTitleY: 0,
@@ -880,7 +881,8 @@
       <div class="vc-layout vc-live-layout">
         <div class="vc-controls-column">
           <section class="form-panel vc-panel"><div class="vc-panel-head"><span class="eyebrow">01 / TYPOGRAPHY</span><h2>Text & titles</h2><p>Adjust scale and placement without editing code.</p></div>
-            <div class="vc-group"><h3>Hero title</h3>${range("heroTitleSize","Font size",70,150)}${range("heroTitleX","Position X",-120,120,"px")}${range("heroTitleY","Position Y",-120,120,"px")}</div>
+            <div class="vc-group"><h3>Global typography</h3>${range("allTitlesSize","All titles / H1–H6",60,180)}${range("allTextSize","All body text",60,180)}</div>
+            <div class="vc-group"><h3>HOME / Main title</h3>${range("heroTitleSize","Font size",60,180)}${range("heroTitleX","Position X",-120,120,"px")}${range("heroTitleY","Position Y",-120,120,"px")}</div>
             <div class="vc-group"><h3>Hero description</h3>${range("heroTextSize","Font size",70,150)}${range("heroTextX","Position X",-120,120,"px")}${range("heroTextY","Position Y",-120,120,"px")}</div>
             <div class="vc-group"><h3>Section titles</h3>${range("sectionTitleSize","Font size",70,150)}${range("sectionTitleX","Position X",-120,120,"px")}${range("sectionTitleY","Position Y",-120,120,"px")}</div>
             <div class="vc-group"><h3>Hero details & buttons</h3>${range("heroKickerSize","Kicker size",70,150)}${range("heroKickerX","Kicker position X",-120,120,"px")}${range("heroKickerY","Kicker position Y",-120,120,"px")}${range("heroButtonsSize","Hero buttons size",70,150)}${range("heroButtonsX","Buttons position X",-120,120,"px")}${range("heroButtonsY","Buttons position Y",-120,120,"px")}</div>
