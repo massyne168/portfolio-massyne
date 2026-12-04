@@ -15,7 +15,7 @@
   const scrub=$(".archive-orbital-scrubber"),progress=$(".archive-orbital-progress"),thumb=$(".archive-orbital-thumb");
   const reduced=matchMedia("(prefers-reduced-motion: reduce)");
   const dialog=document.querySelector(".lightbox");
-  let cards=all.filter(x=>!x.hidden),count=cards.length,active=0,current=0,target=0,visible=false,hover=false,paused=reduced.matches,drag=null,scrubbing=false,raf=0,timer=0,lastInput=0,wheelAt=0;
+  let cards=all.filter(x=>!x.hidden),count=cards.length,active=0,current=0,target=0,visible=true,hover=false,paused=reduced.matches,drag=null,scrubbing=false,raf=0,timer=0,lastInput=0,wheelAt=0;
   const states=new WeakMap();
   // Track hover against the original hit area; transformed cards must not trigger their own pointerleave.
   const label=card=>card.querySelector("figcaption")?.childNodes?.[0]?.textContent?.trim()||"Archive artwork";
