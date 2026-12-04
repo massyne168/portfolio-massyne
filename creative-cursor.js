@@ -16,7 +16,7 @@
    x=event.clientX;y=event.clientY;
    if(!raf)raf=requestAnimationFrame(paint);
    cursor.classList.toggle("is-visible",!document.documentElement.classList.contains("intro-active"));
-   const archiveCard=event.target.closest?.(".archive-item.image-open");
+   const archiveCard=event.target.closest?.("#archive .archive-item.image-open");
    const card=event.target.closest?.(".project.image-open, .spotlight-card, .case-related-card");
    const dragging=Boolean(event.buttons||card?.closest(".project-grid.is-dragging"));
    cursor.classList.toggle("is-project",Boolean(card&&!dragging));
