@@ -7,6 +7,9 @@
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
   const all=[...grid.querySelectorAll(":scope > .archive-item")];
   if(!all.length)return;
+  grid.dataset.orbit="3d";
+  grid.setAttribute("aria-roledescription","carousel");
+  grid.setAttribute("aria-label","Archive artwork carousel. Drag horizontally or use arrow keys to explore.");
 
   const stage=document.createElement("div");
   stage.className="curated-stage carousel-active archive-stage";
