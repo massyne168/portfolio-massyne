@@ -18,7 +18,13 @@
   root.style.setProperty("--vc-section-title-scale",String(percent("section-title-size")));
   root.style.setProperty("--archive-caption-scale",String(percent("archive-caption-size")));
   root.style.setProperty("--visual-3d-depth",String(percent("three-d-depth")));
-  root.style.setProperty("--visual-3d-rotation",String(percent("three-d-rotation")));\n  root.style.setProperty("--vc-work-card-x",px("work-card-x"));\n  root.style.setProperty("--vc-work-card-y",px("work-card-y"));\n  root.style.setProperty("--vc-archive-card-x",px("archive-card-x"));\n  root.style.setProperty("--vc-archive-card-y",px("archive-card-y"));\n  root.style.setProperty("--vc-motion-card-x",px("motion-card-x"));\n  root.style.setProperty("--vc-motion-card-y",px("motion-card-y"));
+  root.style.setProperty("--visual-3d-rotation",String(percent("three-d-rotation")));
+  root.style.setProperty("--vc-work-card-x",px("work-card-x"));
+  root.style.setProperty("--vc-work-card-y",px("work-card-y"));
+  root.style.setProperty("--vc-archive-card-x",px("archive-card-x"));
+  root.style.setProperty("--vc-archive-card-y",px("archive-card-y"));
+  root.style.setProperty("--vc-motion-card-x",px("motion-card-x"));
+  root.style.setProperty("--vc-motion-card-y",px("motion-card-y"));
 
   window.addEventListener("message", event => {
     if (event.origin !== window.location.origin || event.source !== window.parent) return;
