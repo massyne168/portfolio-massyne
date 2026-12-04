@@ -24,6 +24,10 @@ export const ADMIN_PREFIXES = Object.freeze([
   "/api/studio-",
   "/api/work-access-publish",
   "/api/maintenance-",
+  /* OBSIDIAN COMMAND is a private, session-gated surface like Studio: the
+     maintenance gate must not redirect it or 503 its chat route. */
+  "/obsidian",
+  "/api/obsidian-",
   "/_vercel"
 ]);
 
@@ -33,12 +37,26 @@ export const STATIC_EXTENSIONS = Object.freeze([
   "woff", "woff2", "ttf", "otf", "mp4", "webm", "pdf", "mp3", "wav"
 ]);
 
-export const WORK_GATED_PATHS = Object.freeze(["/", "/index.html"]);
+/* Every page that renders private WORK content must sit behind the gate:
+   the shelf, the standalone project case study and the per-project pages. */
+export const WORK_GATED_PATHS = Object.freeze(["/", "/index.html", "/project", "/project.html"]);
+
+/* Data payloads that carry the private catalogue. They look like ordinary
+   static assets, so they have to be named explicitly to stay behind the gate
+   instead of being served from the public static whitelist. */
+export const WORK_PRIVATE_ASSETS = Object.freeze([
+  "/project-data.js",
+  "/studio-content.json",
+  "/studio-content.js"
+]);
 
 export function normalizePath(pathname) {
   const raw = String(pathname || "/");
   if (!raw) return "/";
-  const withoutTrailing = raw.length > 1 && raw.endsWith("/") ? raw.slice(0, -1) : raw;
+  /* Collapse duplicate slashes so "//project-data.js" cannot dodge an exact
+     path rule. */
+  const collapsed = raw.replace(/\/{2,}/g, "/");
+  const withoutTrailing = collapsed.length > 1 && collapsed.endsWith("/") ? collapsed.slice(0, -1) : collapsed;
   return withoutTrailing || "/";
 }
 
@@ -72,6 +90,14 @@ export function isWorkGatedPath(pathname) {
   const path = normalizePath(pathname).toLowerCase();
   if (path === "/preview" || path === WORK_GATE_PAGE) return false;
   return WORK_GATED_PATHS.includes(path) || path.startsWith("/projects/") || path === "/projects";
+}
+
+/* True for the private catalogue payload. Answered with a hard refusal instead
+   of the gate redirect, because a redirected script would be parsed as the
+   gate page's HTML. */
+export function isWorkPrivateAssetPath(pathname) {
+  const path = normalizePath(pathname).toLowerCase();
+  return WORK_PRIVATE_ASSETS.includes(path);
 }
 
 /* Accepts whatever the store returned (object, JSON string or junk) and always
@@ -135,7 +161,10 @@ export function evaluateRequest(options) {
   if (isMaintenancePagePath(pathname)) {
     return { decision: "allow", reason: "maintenance-page" };
   }
-  if (isStaticAssetPath(pathname)) {
+
+  /* Private catalogue data is never part of the public static surface. */
+  const privateAsset = isWorkPrivateAssetPath(pathname);
+  if (!privateAsset && isStaticAssetPath(pathname)) {
     return { decision: "allow", reason: "static-asset" };
   }
   if (maintenance) {
@@ -149,6 +178,13 @@ export function evaluateRequest(options) {
         body: { message: "MASSYNE is in maintenance. Public API access is paused.", maintenance: true }
       };
     }
+    if (privateAsset) {
+      return {
+        decision: "block-data",
+        reason: "maintenance",
+        body: { message: "MASSYNE is in maintenance. Private project data is unavailable.", maintenance: true }
+      };
+    }
     return {
       decision: "maintenance-redirect",
       reason: "maintenance",
@@ -156,9 +192,16 @@ export function evaluateRequest(options) {
       next: pathname
     };
   }
-  if (workEnabled && isWorkGatedPath(pathname)) {
+  if (workEnabled && (isWorkGatedPath(pathname) || privateAsset)) {
     if (workSession) {
       return { decision: "allow", reason: "work-session" };
+    }
+    if (privateAsset) {
+      return {
+        decision: "block-data",
+        reason: "work-access",
+        body: { message: "A valid WORK session is required to open private project data.", workAccess: true }
+      };
     }
     return { decision: "work-redirect", reason: "work-access", page: WORK_GATE_PAGE, next: pathname };
   }

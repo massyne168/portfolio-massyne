@@ -113,20 +113,23 @@ function buildFiles(source) {
   ];
 }
 
+/* The browser reads the repository and branch from here, so Studio always loads
+   content from the same ref it publishes to, even before GitHub is connected. */
 async function connectionStatus(res, token) {
+  const target = { repository: REPOSITORY, branch: getStudioBranch() };
   if (!token) {
     return send(res, 200, {
+      ...target,
       connected: false,
       message: "Add the fine-grained GitHub token to the Vercel Production environment, then redeploy."
     });
   }
   try {
-    const targetBranch = getStudioBranch();
     const repository = await githubRequest(token, "/repos/" + REPOSITORY);
     const connected = String(repository.full_name || "").toLowerCase() === REPOSITORY;
     return send(res, 200, {
+      ...target,
       connected,
-      branch: targetBranch,
       message: connected
         ? "GitHub publishing is connected securely through Vercel."
         : "The Vercel token needs access to this repository with Contents: Read and write."
@@ -134,11 +137,13 @@ async function connectionStatus(res, token) {
   } catch (error) {
     if ([401, 403, 404].includes(error.status)) {
       return send(res, 200, {
+        ...target,
         connected: false,
         message: "The Vercel GitHub token is invalid or lacks access to this repository."
       });
     }
     return send(res, 502, {
+      ...target,
       connected: false,
       message: "GitHub could not be checked right now. Try again."
     });

@@ -80,8 +80,10 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 1;
-  background: #09090c;
+  /* Hidden until a real frame is available, so an unloaded card keeps its
+     gradient artwork instead of rendering an empty black box. */
+  opacity: 0;
+  background: transparent;
   transition: opacity .3s ease;
 }
 #motion .motion-project-card.is-previewing .motion-project-preview { opacity: 1; }

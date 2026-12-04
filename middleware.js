@@ -25,6 +25,7 @@ import {
   isAdminPath,
   isMaintenancePagePath,
   isStaticAssetPath,
+  isWorkPrivateAssetPath,
   normalizeState,
   parseCookies
 } from "./maintenance.js";
@@ -155,8 +156,14 @@ export default async function middleware(request) {
 
   /* Studio surfaces, the maintenance page and static assets are never gated:
      the first two carry their own protection, the last one is what renders
-     those pages. */
-  if (isAdminPath(pathname) || isMaintenancePagePath(pathname) || isStaticAssetPath(pathname)) {
+     those pages. Private catalogue data is the exception: it carries a .js
+     name but it is content, so it is always evaluated below. */
+  const privateAsset = isWorkPrivateAssetPath(pathname);
+  if (
+    isAdminPath(pathname) ||
+    isMaintenancePagePath(pathname) ||
+    (!privateAsset && isStaticAssetPath(pathname))
+  ) {
     return passThrough();
   }
 
@@ -200,6 +207,23 @@ export default async function middleware(request) {
           "content-type": "application/json; charset=utf-8",
           "cache-control": "no-store, no-cache, must-revalidate",
           "retry-after": "3600"
+        },
+        diagnostics
+      )
+    });
+  }
+
+  /* Private catalogue data answers with a refusal, never a redirect: a script
+     fetch follows redirects and would execute the gate page as JavaScript. */
+  if (verdict.decision === "block-data") {
+    return new Response(JSON.stringify(verdict.body), {
+      status: 401,
+      headers: Object.assign(
+        {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": "no-store, no-cache, must-revalidate",
+          "x-content-type-options": "nosniff",
+          "x-massyne-work-access": verdict.reason === "work-access" ? "required" : "unavailable"
         },
         diagnostics
       )

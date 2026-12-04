@@ -48,7 +48,7 @@ This document details the architecture, configuration, operation, CI/CD synchron
 | `MASSYNE_R2_SECRET_ACCESS_KEY` | SHA-256 Hash of R2 API Token Value | Preview, Prod | 64-character hex string |
 | `MASSYNE_R2_BUCKET` | Target R2 bucket name | Preview, Prod | `massyne-portfolio-01` |
 | `MASSYNE_R2_PUBLIC_URL` | Public HTTPS media delivery URL | Preview, Prod | `https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev` |
-| `MASSYNE_STUDIO_GITHUB_BRANCH` | Target branch for Studio commits | Preview only | `feat/r2-performance-optimization` |
+| `MASSYNE_STUDIO_GITHUB_BRANCH` | Target branch for Studio commits (optional; defaults to the deployment branch, then `main`) | Preview, Prod | `main` |
 | `MASSYNE_STUDIO_ACCESS_CODE` | Password for MASSYNE Studio session | Preview, Prod | String |
 | `MASSYNE_STUDIO_GITHUB_TOKEN` | GitHub Personal Access Token for Studio | Preview, Prod | Fine-grained token |
 
@@ -116,7 +116,7 @@ node scripts/r2-sync.mjs --apply --verify-urls --include-pdfs
 
 Manual trigger (`workflow_dispatch`) only:
 1. Navigate to **Actions → Cloudflare R2 Media Sync**.
-2. Select target feature branch (e.g. `feat/r2-performance-optimization`).
+2. Confirm the publishing target: `main` unless `MASSYNE_STUDIO_GITHUB_BRANCH` pins another branch. Preview still refuses writes to `main`.
 3. Inputs:
    - `dry_run`: `true` (default) or `false`.
    - `include_pdfs`: `false` (default) or `true`.
@@ -136,7 +136,7 @@ Manual trigger (`workflow_dispatch`) only:
 4. The serverless API checks authentication and origin, then generates 5-minute AWS SigV4 presigned PUT URLs for R2 under `studio-uploads/YYYY/MM/`.
 5. Browser uploads binary directly to R2 bucket via `fetch(presignedUrl, { method: "PUT" })`.
 6. Public CDN URL is written to `studio-content.json`.
-7. `/api/studio-publish.mjs` commits content to GitHub (`feat/r2-performance-optimization` on Preview; blocked from `main` on Preview).
+7. `/api/studio-publish.mjs` commits content to the configured branch (default `main`; Preview writes to `main` are blocked).
 8. If R2 is unconfigured, Studio falls back to `/api/studio-media-upload.mjs` (GitHub API) with a 5 MB maximum batch limit.
 
 ---

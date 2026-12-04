@@ -42,6 +42,26 @@
     return visibleHeight >= Math.min(vh * 0.15, 120) || (rect.top <= vh * 0.5 && rect.bottom >= vh * 0.25);
   }
 
+  // Reveal the preview only once it can paint a real frame. An empty <video> or
+  // <img> is transparent, so the card keeps its artwork instead of a black box.
+  function revealPreview(card, preview) {
+    if (preview.tagName === 'IMG') {
+      if (preview.complete && preview.naturalWidth > 0) {
+        card.classList.add('is-previewing');
+      } else if (!preview.dataset.revealBound) {
+        preview.dataset.revealBound = '1';
+        preview.addEventListener('load', () => card.classList.add('is-previewing'), { once: true });
+      }
+      return;
+    }
+    if (preview.readyState >= 2) {
+      card.classList.add('is-previewing');
+    } else if (!preview.dataset.revealBound) {
+      preview.dataset.revealBound = '1';
+      preview.addEventListener('loadeddata', () => card.classList.add('is-previewing'), { once: true });
+    }
+  }
+
   // Play a single card's preview
   function playCard(card) {
     if (!card) return;
@@ -51,7 +71,7 @@
 
     if (card.dataset.motionKind === 'gif') {
       if (preview.getAttribute('src') !== source) preview.src = source;
-      card.classList.add('is-previewing');
+      revealPreview(card, preview);
       return;
     }
 
@@ -67,7 +87,7 @@
         preview.preload = 'auto';
       }
 
-      card.classList.add('is-previewing');
+      revealPreview(card, preview);
 
       if (preview.paused) {
         const playPromise = preview.play();

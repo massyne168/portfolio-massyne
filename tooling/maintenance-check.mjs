@@ -9,6 +9,7 @@ import {
   isMaintenancePagePath,
   isStaticAssetPath,
   isWorkGatedPath,
+  isWorkPrivateAssetPath,
   normalizeState
 } from "../maintenance.js";
 
@@ -61,6 +62,22 @@ check("WORK redirect points at the gate", evaluateRequest({ pathname: "/", ...of
 check("WORK gate page itself is allowed", evaluateRequest({ pathname: "/preview.html", ...off, workEnabled: true }).decision === "allow");
 check("WORK session unlocks the page", evaluateRequest({ pathname: "/", ...off, workEnabled: true, workSession: true }).decision === "allow");
 check("WORK gate never blocks studio", evaluateRequest({ pathname: "/studio", ...off, workEnabled: true }).decision === "allow");
+check("WORK gate covers the project case study", evaluateRequest({ pathname: "/project.html", ...off, workEnabled: true }).decision === "work-redirect");
+check("WORK gate covers the clean project URL", evaluateRequest({ pathname: "/project", ...off, workEnabled: true }).decision === "work-redirect");
+check("WORK gate remembers the project URL", evaluateRequest({ pathname: "/project", ...off, workEnabled: true }).next === "/project");
+check("project data is refused without a session", evaluateRequest({ pathname: "/project-data.js", ...off, workEnabled: true }).decision === "block-data");
+check("project data refusal is a 401 payload", evaluateRequest({ pathname: "/project-data.js", ...off, workEnabled: true }).body.message.indexOf("WORK session") !== -1);
+check("project data is readable with a WORK session", evaluateRequest({ pathname: "/project-data.js", ...off, workEnabled: true, workSession: true }).decision === "allow");
+check("project case study opens with a WORK session", evaluateRequest({ pathname: "/project.html", ...off, workEnabled: true, workSession: true }).decision === "allow");
+check("project data stays public when the gate is off", evaluateRequest({ pathname: "/project-data.js", ...off, workEnabled: false }).decision === "allow");
+check("project page stays public when the gate is off", evaluateRequest({ pathname: "/project.html", ...off, workEnabled: false }).decision === "allow");
+check("other scripts remain public assets", evaluateRequest({ pathname: "/case-study.js", ...off, workEnabled: true }).decision === "allow");
+check("project data is refused during maintenance", evaluateRequest({ pathname: "/project-data.js", ...on }).decision === "block-data");
+check("the Studio content JSON is refused", evaluateRequest({ pathname: "/studio-content.json", ...off, workEnabled: true }).decision === "block-data");
+check("the Studio content script is refused", evaluateRequest({ pathname: "/studio-content.js", ...off, workEnabled: true }).decision === "block-data");
+check("the Studio content JSON opens with a WORK session", evaluateRequest({ pathname: "/studio-content.json", ...off, workEnabled: true, workSession: true }).decision === "allow");
+check("project page redirects during maintenance", evaluateRequest({ pathname: "/project.html", ...on }).decision === "maintenance-redirect");
+check("maintenance session still opens project data", evaluateRequest({ pathname: "/project-data.js", ...on, maintenanceSession: true }).decision === "allow");
 
 console.log("path helpers");
 check("admin prefix needs a boundary", isAdminPath("/studio-thief") === false);
@@ -70,6 +87,11 @@ check("static helper ignores extension-less paths", isStaticAssetPath("/api/port
 check("static helper catches json", isStaticAssetPath("/work-access.json") === true);
 check("work-gated helper covers projects", isWorkGatedPath("/projects/atlas") === true);
 check("work-gated helper ignores the gate page", isWorkGatedPath("/preview") === false);
+check("work-gated helper covers the project case study", isWorkGatedPath("/project.html") === true);
+check("work-gated helper covers the clean project URL", isWorkGatedPath("/project") === true);
+check("private asset helper catches the catalogue", isWorkPrivateAssetPath("/project-data.js") === true);
+check("private asset helper ignores other scripts", isWorkPrivateAssetPath("/studio.js") === false);
+check("private asset helper ignores lookalike names", isWorkPrivateAssetPath("/project-data.js.map") === false);
 
 console.log("state parsing");
 check("garbage state never enables maintenance", normalizeState("not json").maintenance === false);

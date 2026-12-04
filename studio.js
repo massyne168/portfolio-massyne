@@ -84,6 +84,52 @@
     return slug ? `${prefix}-${slug}` : `${prefix}-${Date.now()}`;
   };
   const safeArray = value => Array.isArray(value) ? value : [];
+  /* Studio loads content from the same repository and branch the server publishes to.
+     The server sends both in the /api/studio-publish status response. */
+  const STUDIO_REPOSITORY = "massyne168/portfolio-massyne";
+  const STUDIO_REPOSITORY_PATTERN = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
+  const STUDIO_BRANCH_PATTERN = /^(?![-/])(?!.*\.\.)(?!.*\/\/)(?!.*\/$)[A-Za-z0-9._/-]{1,200}$/;
+  let studioTarget = { repository: STUDIO_REPOSITORY, branch: "" };
+  const safeStudioBranch = value => {
+    const branch = String(value || "").trim();
+    if (!branch || branch.endsWith(".") || branch.endsWith(".lock")) return "";
+    return STUDIO_BRANCH_PATTERN.test(branch) ? branch : "";
+  };
+  const safeStudioRepository = value => {
+    const repository = String(value || "").trim();
+    return STUDIO_REPOSITORY_PATTERN.test(repository) ? repository : "";
+  };
+  const branchLabel = () => studioTarget.branch || "main";
+  function updateBranchLabels() {
+    ["topbar-branch-label", "rail-branch-name", "footer-branch-label"].forEach(id => {
+      const node = document.getElementById(id);
+      if (node) node.textContent = branchLabel();
+    });
+  }
+  function applyStudioTarget(result) {
+    const branch = safeStudioBranch(result && result.branch);
+    if (!branch) return false;
+    studioTarget = {
+      repository: safeStudioRepository(result.repository) || STUDIO_REPOSITORY,
+      branch
+    };
+    updateBranchLabels();
+    return true;
+  }
+  function studioContentUrl() {
+    if (!studioTarget.branch) return "";
+    const path = studioTarget.branch.split("/").map(encodeURIComponent).join("/");
+    return `https://raw.githubusercontent.com/${studioTarget.repository}/${path}/studio-content.json?studio=${Date.now()}`;
+  }
+  async function readStudioStatus() {
+    try {
+      const response = await fetch(githubApi, { cache: "no-store", credentials: "same-origin" });
+      const result = await response.json().catch(() => ({}));
+      return { ok: response.ok, result };
+    } catch (_) {
+      return { ok: false, result: {} };
+    }
+  }
   const normalizeState = input => ({
     schemaVersion: 1,
     site: {
@@ -161,8 +207,10 @@
   async function loadState() {
     let source = {};
     let loadedFromGitHub = false;
+    const remoteUrl = studioContentUrl();
     try {
-      const response = await fetch(`https://raw.githubusercontent.com/massyne168/portfolio-massyne/main/studio-content.json?studio=${Date.now()}`, { cache: "no-store" });
+      if (!remoteUrl) throw new Error("The Studio branch is not configured");
+      const response = await fetch(remoteUrl, { cache: "no-store" });
       if (response.ok) {
         source = await response.json();
         loadedFromGitHub = true;
@@ -217,17 +265,12 @@
     }
   }
 
-  async function checkGitHubConnection() {
+  async function checkGitHubConnection(statusReport) {
+    const current = statusReport || await readStudioStatus();
     try {
-      const response = await fetch(githubApi, { cache: "no-store", credentials: "same-origin" });
-      const result = await response.json().catch(() => ({}));
-      githubConnected = response.ok && result.connected === true;
-      if (result.branch) {
-        const topBranch = document.getElementById("topbar-branch-label");
-        const railBranch = document.getElementById("rail-branch-name");
-        if (topBranch) topBranch.textContent = result.branch;
-        if (railBranch) railBranch.textContent = result.branch;
-      }
+      const result = current.result || {};
+      githubConnected = current.ok === true && result.connected === true;
+      applyStudioTarget(result);
       githubStatusMessage = result.message || (githubConnected
         ? "GitHub is connected securely on the server."
         : "Add the fine-grained token to the Vercel Production environment, then redeploy.");
@@ -262,7 +305,7 @@
       while (pendingPublish && githubConnected) {
         const revision = contentRevision;
         const snapshot = clone(state);
-        setSaveState("Committing to main…", true);
+        setSaveState(`Committing to ${branchLabel()}…`, true);
         const response = await fetch(githubApi, {
           method: "POST",
           cache: "no-store",
@@ -283,11 +326,11 @@
         }
         latestCommit = String(result.commit || "");
         if (revision === contentRevision) {
-          storeLocally("Committed to main", false);
+          storeLocally(`Committed to ${branchLabel()}`, false);
           stampLastPublish();
         }
       }
-      if (latestCommit) showToast("Saved to main · " + latestCommit.slice(0, 7) + ". The public site is deploying.");
+      if (latestCommit) showToast(`Saved to ${branchLabel()} · ` + latestCommit.slice(0, 7) + ". The public site is deploying.");
       return true;
     } catch (error) {
       storeLocally("Changes waiting to publish", true);
@@ -378,7 +421,7 @@
           <button class="quick-action" type="button" data-action="go-page" data-page="profile"><span class="quick-icon">◎</span><span><strong>Update studio details</strong><small>Profile, links and availability</small></span></button>
           <button class="quick-action" type="button" data-action="go-page" data-page="appearance"><span class="quick-icon">◉</span><span><strong>Manage site appearance</strong><small>Colors, background and media</small></span></button>
           <button class="quick-action" type="button" data-action="export"><span class="quick-icon">↓</span><span><strong>Export content package</strong><small>Keep a portable copy of your edits</small></span></button>
-        </div><div class="overview-note"><span aria-hidden="true">ⓘ</span><span><b>Save to GitHub main.</b> Connect once in this tab, then every Save publishes your changes. Refresh loads the latest committed content.</span></div></section>
+        </div><div class="overview-note"><span aria-hidden="true">ⓘ</span><span><b>Save to GitHub ${escapeHtml(branchLabel())}.</b> Connect once in this tab, then every Save publishes your changes. Refresh loads the latest committed content.</span></div></section>
       </div>`;
   }
 
@@ -447,7 +490,7 @@
     contentRoot.innerHTML = `
       ${heading("STUDIO / 06", "Studio profile", "Keep the public-facing identity, availability and contact routes together.")}
       <div class="profile-layout">
-        <form class="form-panel" id="profile-form"><h2>Portfolio identity</h2><p>Save commits these changes to GitHub main. Refresh the dashboard to load the latest version.</p>
+        <form class="form-panel" id="profile-form"><h2>Portfolio identity</h2><p>Save commits these changes to GitHub ${escapeHtml(branchLabel())}. Refresh the dashboard to load the latest version.</p>
           <div class="field-grid">
             ${profileInput("name", "Studio name", site.name || "")}
             ${profileInput("tagline", "Tagline", site.tagline || "")}
@@ -470,7 +513,7 @@
         </form>
         <aside class="profile-preview">
           <div class="profile-card"><div class="profile-avatar" aria-hidden="true">M<span>.</span></div><h3>${escapeHtml(site.name || "MASSYNE")}</h3><p>${escapeHtml(site.tagline || "")}</p><span class="profile-status">${escapeHtml(site.availability || "inquiries")}</span></div>
-          <div class="publish-note"><strong>Publishing to main</strong>Connect GitHub in the top bar. Your fine-grained token stays in this tab’s memory; reconnect after a refresh to publish again.</div>
+          <div class="publish-note"><strong>Publishing to ${escapeHtml(branchLabel())}</strong>Connect GitHub in the top bar. Your fine-grained token stays in this tab’s memory; reconnect after a refresh to publish again.</div>
           <button class="button button-quiet" type="button" data-action="export">↓ Export current package</button>
         </aside>
       </div>
@@ -584,7 +627,7 @@
               ${state.projects.slice(0, 3).map((item, index) => `<figure class="work-size-card work-size-card-${index + 1}"${item.image || item.preview ? ` style="background-image:url('${escapeHtml(item.image || item.preview)}')"` : ""}></figure>`).join("")}
             </div>
           </div>
-          <div class="publish-note"><strong>Publishes to the public site</strong>Saving sends colors and background media settings to GitHub main. Uploaded media is stored in the portfolio repository.</div>
+          <div class="publish-note"><strong>Publishes to the public site</strong>Saving sends colors and background media settings to GitHub ${escapeHtml(branchLabel())}. Uploaded media is stored in the portfolio repository.</div>
         </aside>
       </div>`;
     const form = document.getElementById("appearance-form");
@@ -1815,7 +1858,15 @@
   });
   updateConnectionButton();
 
-  Promise.all([loadState(), checkGitHubConnection()]).then(render).catch(error => {
+  async function boot() {
+    const status = await readStudioStatus();
+    applyStudioTarget(status.result || {});
+    await loadState();
+    await checkGitHubConnection(status);
+    render();
+  }
+
+  boot().catch(error => {
     contentRoot.innerHTML = '<div class="empty-state"><div><strong>Studio could not load</strong><p>Refresh the page. If the issue continues, import a saved content package.</p></div></div>';
   });
 })();

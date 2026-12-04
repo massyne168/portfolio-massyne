@@ -4,6 +4,12 @@
    Run: node tooling/maintenance-middleware-check.mjs */
 
 import { createHmac } from "node:crypto";
+import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 process.env.MAINTENANCE_PASSWORD_PLACEHOLDER = "1";
 process.env.MASSYNE_MAINTENANCE_PASSWORD = "maint-password-1234";
@@ -40,6 +46,22 @@ let version = 0;
 async function freshMiddleware() {
   version += 1;
   const mod = await import("../middleware.js?v=" + version);
+  return mod.default;
+}
+
+/* work-access-config.mjs is generated from the published WORK settings, and it
+   is currently disabled in this repository. To exercise the gate's real
+   redirect path without editing a tracked file or faking the decision function,
+   copy the real middleware next to a temporary config that enables it. */
+async function freshEnabledWorkMiddleware() {
+  const dir = mkdtempSync(join(tmpdir(), "massyne-work-gate-"));
+  copyFileSync(join(repoRoot, "middleware.js"), join(dir, "middleware.js"));
+  copyFileSync(join(repoRoot, "maintenance.js"), join(dir, "maintenance.js"));
+  writeFileSync(
+    join(dir, "work-access-config.mjs"),
+    "export const WORK_ACCESS = Object.freeze({ schemaVersion: 1, enabled: true });\n"
+  );
+  const mod = await import(pathToFileURL(join(dir, "middleware.js")).href);
   return mod.default;
 }
 
@@ -92,19 +114,41 @@ check("valid maintenance cookie opens the site", response.headers.get("x-middlew
 response = await middleware(request("/", { cookieHeader: cookie("massyne_maintenance_session", "wrong-secret-1234") }));
 check("forged maintenance cookie is blocked", response.status === 307, response.status);
 
-console.log("maintenance OFF, WORK gate on");
+console.log("maintenance OFF, WORK gate enabled (temporary config fixture)");
 storeValue = { maintenance: false };
-middleware = await freshMiddleware();
+middleware = await freshEnabledWorkMiddleware();
 
 response = await middleware(request("/"));
 check("WORK gate redirects", response.status === 307, response.status);
 check("WORK gate targets /preview.html", String(response.headers.get("location")).includes("/preview.html"), response.headers.get("location"));
+
+response = await middleware(request("/project.html"));
+check("WORK gate covers the project case study", response.status === 307, response.status);
+
+response = await middleware(request("/project-data.js"));
+check("WORK gate refuses private project data", response.status === 401, response.status);
 
 response = await middleware(request("/", { cookieHeader: cookie("massyne_work_session", "work-code-1234") }));
 check("valid WORK cookie opens the page", response.headers.get("x-middleware-next") === "1", response.status);
 
 response = await middleware(request("/api/portfolio-stats"));
 check("public API is reachable again", response.headers.get("x-middleware-next") === "1", response.status);
+
+console.log("maintenance OFF, published WORK config");
+const publishedWorkEnabled = (() => {
+  try {
+    return JSON.parse(readFileSync(join(repoRoot, "work-access.json"), "utf8")).enabled === true;
+  } catch (_) {
+    return false;
+  }
+})();
+middleware = await freshMiddleware();
+response = await middleware(request("/"));
+check(
+  "the published WORK config decides the gate",
+  (response.status === 307) === publishedWorkEnabled,
+  "work-access.json enabled=" + publishedWorkEnabled + ", response " + response.status
+);
 
 console.log("store outage");
 storeMode = "down";

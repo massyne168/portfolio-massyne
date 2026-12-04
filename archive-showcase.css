@@ -87,7 +87,10 @@
 }
 
 @media (max-width: 350px) {
-  #archive .archive-grid { grid-template-columns: 1fr; }
+  /* Keep two columns at 320 px: a single column turned the archive into a
+     ~9,400 px strip on the narrowest phones. */
+  #archive .archive-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #archive .archive-item figcaption { gap: 6px; padding: 8px; font-size: .62rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

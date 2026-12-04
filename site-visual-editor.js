@@ -118,6 +118,7 @@
     style.textContent =
       "#massyne-ve-fab{position:fixed;bottom:20px;left:20px;z-index:99998;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:#0d0f14;color:#c8ff2e;font:600 12px/1 Inter,sans-serif;cursor:pointer;box-shadow:0 12px 32px rgba(0,0,0,0.65);}" +
       "#massyne-ve-bar{position:fixed;bottom:20px;left:20px;z-index:99999;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-radius:16px;border:1px solid rgba(255,255,255,0.18);background:rgba(11,13,18,0.95);backdrop-filter:blur(12px);color:#f3f5f8;font:500 12px/1.2 Inter,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,0.75);max-width:calc(100vw - 40px);}" +
+      "@media (max-width:820px){#massyne-ve-fab{bottom:calc(88px + env(safe-area-inset-bottom,0px));}}" +
       "#massyne-ve-bar[hidden],#massyne-ve-fab[hidden]{display:none!important;}" +
       "#massyne-ve-bar button{padding:7px 11px;border-radius:9px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.06);color:#fff;font:600 11px/1 Inter,sans-serif;cursor:pointer;}" +
       "#massyne-ve-bar button.ve-save{background:#c8ff2e;color:#07080a;border-color:transparent;}" +

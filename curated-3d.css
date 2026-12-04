@@ -494,7 +494,11 @@ html[data-theme] #work .project-grid[data-view="3d"].carousel-ready > .project::
   display: flex !important;
   align-items: center;
   justify-content: space-between;
-  width: min(1040px, 94vw);
+  /* Fill the padded panel instead of a fixed 94vw, which overflowed #work
+     between 1000 px and 1100 px. */
+  width: 100%;
+  max-width: 1040px;
+  min-width: 0;
   margin: 20px auto 0;
   padding: 0 8px;
   box-sizing: border-box;
