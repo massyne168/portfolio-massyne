@@ -20,7 +20,7 @@
   // Track hover against the original hit area; transformed cards must not trigger their own pointerleave.
   const hoverBounds=new WeakMap();
   let hoveredCard=null;
-  const clearCardHover=()=>{if(!hoveredCard)return;const state=states.get(hoveredCard);if(state){state.targetTiltX=0;state.targetTiltY=0;state.targetLiftZ=0}hoveredCard.classList.remove("is-hovered");hoverBounds.delete(hoveredCard);hoveredCard=null;};
+  const clearCardHover=()=>{if(!hoveredCard)return;const state=states.get(hoveredCard);if(state){state.targetTiltX=0;state.targetTiltY=0;state.targetLiftZ=0}hoveredCard.classList.remove("is-hovered");hoverBounds.delete(hoveredCard);hoveredCard=null;hover=false;};
   document.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||!hoveredCard)return;const r=hoverBounds.get(hoveredCard);if(!r)return;if(e.clientX<r.left-3||e.clientX>r.right+3||e.clientY<r.top-3||e.clientY>r.bottom+3)clearCardHover();else{const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5,state=states.get(hoveredCard);if(state){state.targetTiltY=px*24;state.targetTiltX=-py*24;state.targetLiftZ=46}hoveredCard.style.setProperty("--sheen-x",((px+.5)*100)+"%");hoveredCard.style.setProperty("--sheen-y",((py+.5)*100)+"%")}});
   window.addEventListener("blur",clearCardHover);
   const label=card=>card.querySelector("figcaption")?.childNodes?.[0]?.textContent?.trim()||"Archive artwork";
@@ -78,7 +78,7 @@
     }
     if(visible&&!document.hidden)raf=requestAnimationFrame(paint);else raf=0;
   };
-  const go=n=>{if(!count)return;act();target=((Math.round(n)%count)+count)%count;for(let d=-4;d<=4;d++){const i=((target+d)%count+count)%count;preloadCard(cards[i]);}};
+  const go=n=>{if(!count)return;clearCardHover();act();target=((Math.round(n)%count)+count)%count;for(let d=-4;d<=4;d++){const i=((target+d)%count+count)%count;preloadCard(cards[i]);}};
   prev?.addEventListener("click",()=>go(target-1));next?.addEventListener("click",()=>go(target+1));
   grid.addEventListener("click",e=>{const card=e.target.closest(".archive-item");if(!card)return;const i=cards.indexOf(card);if(i<0)return;const off=nearest(i,current);if(Math.abs(off)>.45){e.preventDefault();e.stopPropagation();go(current+off)}},true);
   const canPlay=()=>visible&&!document.hidden&&!reduced.matches&&!paused&&!hover&&!scrubbing&&performance.now()-lastInput>6500&&!dialog?.open;
