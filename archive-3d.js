@@ -18,10 +18,10 @@
   let cards=all.filter(x=>!x.hidden),count=cards.length,active=0,current=0,target=0,visible=false,hover=false,paused=reduced.matches,drag=null,scrubbing=false,raf=0,timer=0,lastInput=0,wheelAt=0;
   const states=new WeakMap();
   // Track hover against the original hit area; transformed cards must not trigger their own pointerleave.
-  const hoverBounds=new WeakMap();
   let hoveredCard=null;
-  const clearCardHover=()=>{if(!hoveredCard)return;const state=states.get(hoveredCard);if(state){state.targetTiltX=0;state.targetTiltY=0;state.targetLiftZ=0}hoveredCard.classList.remove("is-hovered");hoverBounds.delete(hoveredCard);hoveredCard=null;hover=false;};
-  document.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||!hoveredCard)return;const r=hoverBounds.get(hoveredCard);if(!r)return;if(e.clientX<r.left-3||e.clientX>r.right+3||e.clientY<r.top-3||e.clientY>r.bottom+3)clearCardHover();else{const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5,state=states.get(hoveredCard);if(state){state.targetTiltY=px*24;state.targetTiltX=-py*24;state.targetLiftZ=46}hoveredCard.style.setProperty("--sheen-x",((px+.5)*100)+"%");hoveredCard.style.setProperty("--sheen-y",((py+.5)*100)+"%")}});
+  // Hover is decorative only: never alter the card transform while the pointer is over it.
+  // This keeps the 3D hit area stable and eliminates hover feedback/escape glitches.
+  const clearCardHover=()=>{if(!hoveredCard)return;hoveredCard.classList.remove("is-hovered");hoveredCard=null;};
   window.addEventListener("blur",clearCardHover);
   const label=card=>card.querySelector("figcaption")?.childNodes?.[0]?.textContent?.trim()||"Archive artwork";
   const nearest=(i,center)=>{let d=(i-center)%count;if(d>count/2)d-=count;if(d< -count/2)d+=count;return d};
@@ -54,8 +54,8 @@
     if(!card.querySelector(".orbital-floor-reflection")){const r=document.createElement("span");r.className="orbital-floor-reflection";r.setAttribute("aria-hidden","true");card.append(r)}
     if(!card.querySelector(".orbital-card-sheen")){const r=document.createElement("span");r.className="orbital-card-sheen";r.setAttribute("aria-hidden","true");card.append(r)}
     states.set(card,{tiltX:0,tiltY:0,liftZ:0,targetTiltX:0,targetTiltY:0,targetLiftZ:0});
-    card.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"&&!(drag&&drag.moving)){clearCardHover();hoveredCard=card;hoverBounds.set(card,card.getBoundingClientRect());card.classList.add("is-hovered");hover=true}});
-    /* Intentionally no card pointerleave handler: its 3D transform changes the hit-test box and used to cause hover oscillation. */
+    card.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"&&!(drag&&drag.moving)){clearCardHover();hoveredCard=card;card.classList.add("is-hovered")}});
+    card.addEventListener("pointerleave",()=>{if(hoveredCard===card)clearCardHover()});
   };
   all.forEach(init);
   const setCards=()=>{cards=all.filter(c=>!c.hidden&&!c.classList.contains("is-hidden"));count=cards.length;active=0;current=0;target=0;cards.forEach(c=>{c.style.visibility="";c.style.opacity="";c.style.pointerEvents="";c.removeAttribute("aria-hidden");c.tabIndex=0});grid.classList.add("carousel-ready");update();if(count){cards.forEach((card,i)=>{const s=states.get(card);if(s){s.tiltX=s.tiltY=s.liftZ=s.targetTiltX=s.targetTiltY=s.targetLiftZ=0}if(i<7)preloadCard(card)})}};
