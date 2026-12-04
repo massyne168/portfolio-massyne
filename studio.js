@@ -870,15 +870,15 @@
       <div class="vc-layout vc-live-layout">
         <div class="vc-controls-column">
           <section class="form-panel vc-panel"><div class="vc-panel-head"><span class="eyebrow">01 / TYPOGRAPHY</span><h2>Text & titles</h2><p>Adjust scale and placement without editing code.</p></div>
-            <div class="vc-group"><h3>Hero title</h3>\${range("heroTitleSize","Font size",70,150)}\${range("heroTitleX","Position X",-120,120,"px")}\${range("heroTitleY","Position Y",-120,120,"px")}</div>
-            <div class="vc-group"><h3>Hero description</h3>\${range("heroTextSize","Font size",70,150)}\${range("heroTextX","Position X",-120,120,"px")}\${range("heroTextY","Position Y",-120,120,"px")}</div>
-            <div class="vc-group"><h3>Section titles</h3>\${range("sectionTitleSize","Font size",70,150)}\${range("sectionTitleX","Position X",-120,120,"px")}\${range("sectionTitleY","Position Y",-120,120,"px")}</div>
+            <div class="vc-group"><h3>Hero title</h3>${range("heroTitleSize","Font size",70,150)}${range("heroTitleX","Position X",-120,120,"px")}${range("heroTitleY","Position Y",-120,120,"px")}</div>
+            <div class="vc-group"><h3>Hero description</h3>${range("heroTextSize","Font size",70,150)}${range("heroTextX","Position X",-120,120,"px")}${range("heroTextY","Position Y",-120,120,"px")}</div>
+            <div class="vc-group"><h3>Section titles</h3>${range("sectionTitleSize","Font size",70,150)}${range("sectionTitleX","Position X",-120,120,"px")}${range("sectionTitleY","Position Y",-120,120,"px")}</div>
           </section>
           <section class="form-panel vc-panel"><div class="vc-panel-head"><span class="eyebrow">02 / ARTWORK</span><h2>Design scale</h2><p>Control the size of visual work cards across the site.</p></div>
-            <div class="vc-group"><h3>Curated Works / WORK</h3>\${range("workCardScale","Card scale",70,150)}\${range("workCardX","Stage position X",-120,120,"px")}\${range("workCardY","Stage position Y",-120,120,"px")}\${range("workCaptionSize","Title & caption size",70,150)}</div>
-            <div class="vc-group"><h3>Archive</h3>\${range("archiveCardScale","Card scale",70,150)}\${range("archiveCardX","Stage position X",-120,120,"px")}\${range("archiveCardY","Stage position Y",-120,120,"px")}\${range("archiveCaptionSize","Title & caption size",70,150)}</div>
-            <div class="vc-group"><h3>Motion</h3>\${range("motionCardScale","Card scale",70,150)}\${range("motionCardX","Stage position X",-120,120,"px")}\${range("motionCardY","Stage position Y",-120,120,"px")}</div>
-            <div class="vc-group"><h3>3D engine</h3>\${range("threeDDepth","Orbital depth",60,150)}\${range("threeDRotation","3D rotation intensity",60,150)}</div>
+            <div class="vc-group"><h3>Curated Works / WORK</h3>${range("workCardScale","Card scale",70,150)}${range("workCardX","Stage position X",-120,120,"px")}${range("workCardY","Stage position Y",-120,120,"px")}${range("workCaptionSize","Title & caption size",70,150)}</div>
+            <div class="vc-group"><h3>Archive</h3>${range("archiveCardScale","Card scale",70,150)}${range("archiveCardX","Stage position X",-120,120,"px")}${range("archiveCardY","Stage position Y",-120,120,"px")}${range("archiveCaptionSize","Title & caption size",70,150)}</div>
+            <div class="vc-group"><h3>Motion</h3>${range("motionCardScale","Card scale",70,150)}${range("motionCardX","Stage position X",-120,120,"px")}${range("motionCardY","Stage position Y",-120,120,"px")}</div>
+            <div class="vc-group"><h3>3D engine</h3>${range("threeDDepth","Orbital depth",60,150)}${range("threeDRotation","3D rotation intensity",60,150)}</div>
           </section>
           <div class="vc-actions"><button class="button button-quiet" type="button" data-visual-action="reset">Reset defaults</button><button class="button button-primary" type="button" data-visual-action="save">Save visual settings</button></div>
           <p class="vc-note" role="status" aria-live="polite" id="vc-status">Adjust sliders to preview. The live site beside you updates instantly. Save to publish.</p>
