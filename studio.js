@@ -887,7 +887,7 @@
           <div class="vc-live-site-head"><div><span class="eyebrow">03 / LIVE SITE</span><h2>Live website preview</h2><p>Unsaved changes appear here only in your private Studio session.</p></div><a href="/" target="_blank" rel="noopener noreferrer">Open full site ↗</a></div>
           <iframe class="vc-live-site-frame" id="vc-live-site-frame" src="/?studio-live-preview=1" title="Live MASSYNE website preview" loading="eager"></iframe>
         </section>
-      </div>;
+      </div>`;
     applyVisualPreview(v);
   }
   function applyVisualPreview(value) {
