@@ -48,9 +48,9 @@
     if(!card.querySelector(".archive-orbital-reflection")){const r=document.createElement("span");r.className="archive-orbital-reflection";r.setAttribute("aria-hidden","true");card.append(r)}
     if(!card.querySelector(".archive-orbital-sheen")){const r=document.createElement("span");r.className="archive-orbital-sheen";r.setAttribute("aria-hidden","true");card.append(r)}
     states.set(card,{x:0,y:0,z:0,tx:0,ty:0,tz:0});
-    card.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;const r=card.getBoundingClientRect();if(!r.width||!r.height)return;const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5,s=states.get(card);s.ty=x*24;s.tx=-y*24;s.tz=46;card.style.setProperty("--archive-sheen-x",((x+.5)*100)+"%");card.style.setProperty("--archive-sheen-y",((y+.5)*100)+"%")});
-    card.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"){hover=true;card.classList.add("is-hovered")}});
-    card.addEventListener("pointerleave",()=>{hover=false;card.classList.remove("is-hovered");const s=states.get(card);s.tx=0;s.ty=0;s.tz=0});
+    card.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"||!card.classList.contains("is-carousel-active"))return;const r=card.getBoundingClientRect();if(!r.width||!r.height)return;const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5,s=states.get(card);s.ty=x*8;s.tx=-y*8;s.tz=0;card.style.setProperty("--archive-sheen-x",((x+.5)*100)+"%");card.style.setProperty("--archive-sheen-y",((y+.5)*100)+"%")});
+    card.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")card.classList.add("is-hovered")});
+    card.addEventListener("pointerleave",()=>{card.classList.remove("is-hovered");const s=states.get(card);s.tx=0;s.ty=0;s.tz=0});
   };
   all.forEach(init);
   const setCards=()=>{cards=all.filter(c=>!c.hidden&&!c.classList.contains("is-hidden"));count=cards.length;active=0;current=0;target=0;cards.forEach(c=>{c.style.visibility="";c.style.opacity="";c.style.pointerEvents="";c.removeAttribute("aria-hidden");c.tabIndex=0});grid.classList.add("carousel-ready");update();if(count){cards.forEach((card,i)=>{const s=states.get(card);if(s){s.x=s.y=s.z=s.tx=s.ty=s.tz=0}if(i<7)preloadCard(card)})}};
@@ -64,7 +64,7 @@
       cards.forEach((card,i)=>{const s=states.get(card);if(!s)return;s.x+=(s.tx-s.x)*.08;s.y+=(s.ty-s.y)*.08;s.z+=(s.tz-s.z)*.08;const off=nearest(i,current),abs=Math.abs(off);if(abs<4.6)preloadCard(card);if(abs<min){min=abs;closest=i}const angle=off*(mobile?32:29)*Math.PI/180,boost=Math.max(0,1-abs)*120*depth,x=Math.sin(angle)*radius,z=(Math.cos(angle)-1)*radius*1.24*depth+boost,rot=-angle*180/Math.PI*1.28*rotation,lev=reduced.matches?0:Math.sin(time*2.2+i*1.15)*4.5;
         /* Keep the outgoing and incoming cards rendered throughout the hand-off. */
         if(abs>3.35){card.style.opacity="0";card.style.visibility="hidden";card.style.pointerEvents="none";return}
-        card.style.visibility="visible";card.style.pointerEvents=abs<2.5?"auto":"none";card.style.zIndex=String(100-Math.round(abs*15));card.style.opacity=(abs<=1.5?1:Math.max(0,1-(abs-1.5)/1.7)).toFixed(3);
+        card.style.visibility="visible";card.style.pointerEvents=abs<2.5?"auto":"none";card.style.zIndex=String(100-Math.round(abs*15));card.style.willChange=abs<2.6?"transform, opacity":"auto";card.style.opacity=(abs<=1.5?1:Math.max(0,1-(abs-1.5)/1.7)).toFixed(3);
         card.style.transform="translate3d(calc(-50% + "+x.toFixed(1)+"px),calc(-50% + "+lev.toFixed(1)+"px),"+(z+s.z).toFixed(1)+"px) rotateX("+s.x.toFixed(2)+"deg) rotateY("+(rot+s.y).toFixed(2)+"deg)";
         card.classList.toggle("is-carousel-active",abs<.45);card.classList.toggle("is-carousel-near",abs<1.6);card.setAttribute("aria-hidden",String(abs>=.45));card.tabIndex=abs<.45?0:-1;
       });
