@@ -61,7 +61,7 @@
       const mobile=innerWidth<=850,radius=mobile?Math.min(540,innerWidth*.82):Math.min(960,Math.max(500,innerWidth*.58));
       const root=getComputedStyle(document.documentElement),depth=Math.max(.6,Math.min(1.5,Number(root.getPropertyValue("--visual-3d-depth"))||1)),rotation=Math.max(.6,Math.min(1.5,Number(root.getPropertyValue("--visual-3d-rotation"))||1));
       let closest=0,min=Infinity;
-      cards.forEach((card,i)=>{const s=states.get(card);if(!s)return;s.x+=(s.tx-s.x)*.08;s.y+=(s.ty-s.y)*.08;s.z+=(s.tz-s.z)*.08;const off=nearest(i,current),abs=Math.abs(off);if(abs<4.6)preloadCard(card);if(abs<min){min=abs;closest=i}const angle=off*(mobile?32:29)*Math.PI/180,boost=Math.max(0,1-abs)*120*depth,x=Math.sin(angle)*radius,z=(Math.cos(angle)-1)*radius*1.24*depth+boost,rot=-angle*180/Math.PI*1.28*rotation,lev=reduced.matches?0:Math.sin(time*2.2+i*1.15)*4.5;
+      cards.forEach((card,i)=>{const s=states.get(card);if(!s)return;s.x+=(s.tx-s.x)*.08;s.y+=(s.ty-s.y)*.08;s.z+=(s.tz-s.z)*.08;const off=nearest(i,current),abs=Math.abs(off);if(abs<4.6)preloadCard(card);if(abs<min){min=abs;closest=i}const angle=off*(mobile?32:29)*Math.PI/180,boost=Math.max(0,1-abs)*120*depth,x=Math.sin(angle)*radius,z=(Math.cos(angle)-1)*radius*1.24*depth+boost,rot=-angle*180/Math.PI*1.28*rotation,lev=0;
         /* Keep the outgoing and incoming cards rendered throughout the hand-off. */
         if(abs>3.35){card.style.opacity="0";card.style.visibility="hidden";card.style.pointerEvents="none";return}
         card.style.visibility="visible";card.style.pointerEvents=abs<2.5?"auto":"none";card.style.zIndex=String(100-Math.round(abs*15));card.style.willChange=abs<2.6?"transform, opacity":"auto";card.style.opacity=(abs<=1.5?1:Math.max(0,1-(abs-1.5)/1.7)).toFixed(3);
