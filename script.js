@@ -94,7 +94,7 @@
     });
     archiveItems.forEach(item => {
       const categories = (item.dataset.category || "").split(/\s+/);
-      const visible = filter === "all" || categories.includes(filter);
+      const visible = filter === "all" || categories.includes(filter) || categories.join(" ") === filter;
       item.classList.toggle("is-hidden", !visible);
       item.toggleAttribute("hidden", !visible);
     });
