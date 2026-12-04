@@ -845,8 +845,9 @@
     heroTextSize: 100, heroTextX: 0, heroTextY: 0,
     sectionTitleSize: 100, sectionTitleX: 0, sectionTitleY: 0,
     workCardScale: 100, archiveCardScale: 100, motionCardScale: 100,
+    workCardX: 0, workCardY: 0, archiveCardX: 0, archiveCardY: 0, motionCardX: 0, motionCardY: 0,
     workCaptionSize: 100, archiveCaptionSize: 100,
-    threeDDepth: 100
+    threeDDepth: 100, threeDRotation: 100
   });
   function normalizeVisualControls(value) {
     const source = value && typeof value === "object" ? value : {};
@@ -873,10 +874,10 @@
           <div class="vc-group"><h3>Section titles</h3>${range("sectionTitleSize","Font size",70,150)}${range("sectionTitleX","Position X",-120,120,"px")}${range("sectionTitleY","Position Y",-120,120,"px")}</div>
         </section>
         <section class="form-panel vc-panel"><div class="vc-panel-head"><span class="eyebrow">02 / ARTWORK</span><h2>Design scale</h2><p>Control the size of visual work cards across the site.</p></div>
-          <div class="vc-group"><h3>Curated Works / WORK</h3>${range("workCardScale","Card scale",70,150)}${range("workCaptionSize","Title & caption size",70,150)}</div>
-          <div class="vc-group"><h3>Archive</h3>${range("archiveCardScale","Card scale",70,150)}${range("archiveCaptionSize","Title & caption size",70,150)}</div>
-          <div class="vc-group"><h3>Motion</h3>${range("motionCardScale","Card scale",70,150)}</div>
-          <div class="vc-group"><h3>3D engine</h3>${range("threeDDepth","Orbital depth",60,150)}</div>
+          <div class="vc-group"><h3>Curated Works / WORK</h3>${range("workCardScale","Card scale",70,150)}${range("workCardX","Stage position X",-120,120,"px")}${range("workCardY","Stage position Y",-120,120,"px")}${range("workCaptionSize","Title & caption size",70,150)}</div>
+          <div class="vc-group"><h3>Archive</h3>${range("archiveCardScale","Card scale",70,150)}${range("archiveCardX","Stage position X",-120,120,"px")}${range("archiveCardY","Stage position Y",-120,120,"px")}${range("archiveCaptionSize","Title & caption size",70,150)}</div>
+          <div class="vc-group"><h3>Motion</h3>${range("motionCardScale","Card scale",70,150)}${range("motionCardX","Stage position X",-120,120,"px")}${range("motionCardY","Stage position Y",-120,120,"px")}</div>
+          <div class="vc-group"><h3>3D engine</h3>${range("threeDDepth","Orbital depth",60,150)}${range("threeDRotation","3D rotation intensity",60,150)}</div>
         </section>
         <section class="vc-preview-panel"><div><span class="eyebrow">03 / LIVE PREVIEW</span><h2>Changes preview instantly</h2><p>Preview is local to this Studio session until saved. The public site receives only the saved settings — never this control panel.</p></div>
           <div class="vc-preview-stage"><span class="vc-preview-kicker">MASSYNE / CREATIVE DIRECTION</span><strong>DESIGN<br><em>WITH PURPOSE.</em></strong><p>Typography, composition and depth — tuned from one private console.</p><div class="vc-preview-cards"><i></i><i></i><i></i></div></div>
