@@ -57,17 +57,19 @@
     scrubber.setAttribute("aria-valuenow",String(safe+1));
   };
   const decodedImages=new WeakSet();
+  const imagePromises=new WeakMap();
   const preloadImage=card=>{
     const img=card?.querySelector("img");
     if(!img)return Promise.resolve(true);
+    if(imagePromises.has(img))return imagePromises.get(img);
     img.loading="eager";
     img.decoding="async";
     if(img.complete&&img.naturalWidth){decodedImages.add(img);return Promise.resolve(true)}
-    if(img.dataset.orbitPreload==="pending")return img.decode?.().then(()=>true).catch(()=>false) || Promise.resolve(false);
-    img.dataset.orbitPreload="pending";
-    const ready=()=>{if(img.naturalWidth){decodedImages.add(img);card.style.setProperty("--item-aspect",img.naturalWidth+" / "+img.naturalHeight);img.dataset.orbitPreload="ready"}};
-    img.addEventListener("load",ready,{once:true});
-    return (img.decode?img.decode():new Promise(resolve=>img.addEventListener("load",resolve,{once:true}))).then(()=>{ready();return true}).catch(()=>false);
+    const ready=()=>{if(img.naturalWidth){decodedImages.add(img);card.style.setProperty("--item-aspect",img.naturalWidth+" / "+img.naturalHeight)}};
+    const promise=(img.decode?img.decode():new Promise((resolve,reject)=>{img.addEventListener("load",resolve,{once:true});img.addEventListener("error",reject,{once:true})}))
+      .then(()=>{ready();return true}).catch(()=>false);
+    imagePromises.set(img,promise);
+    return promise;
   };
   const initCard=card=>{
     const img=card.querySelector("img");
@@ -115,7 +117,6 @@
     const step=mobile?32:29;
     let closest=0,min=Infinity;
     const center=Math.round(currentPos);
-    const first=Math.max(0,center-5),last=Math.min(count-1,center+5);
     cards.forEach((card,index)=>{
       const s=states.get(card);if(!s)return;
       const offset=nearest(index,currentPos),abs=Math.abs(offset);
