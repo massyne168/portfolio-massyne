@@ -41,7 +41,7 @@
   }
   const keys="heroTitleSize heroTitleX heroTitleY heroTextSize heroTextX heroTextY sectionTitleSize sectionTitleX sectionTitleY workCardScale archiveCardScale motionCardScale workCardX workCardY archiveCardX archiveCardY motionCardX motionCardY workCaptionSize archiveCaptionSize heroKickerSize heroKickerX heroKickerY heroButtonsSize heroButtonsX heroButtonsY sectionTextSize sectionTextX sectionTextY sectionEyebrowSize workStageX workStageY archiveControlsSize archiveControlsX archiveControlsY motionTextSize motionTextX motionTextY motionButtonsSize motionButtonsX motionButtonsY servicesTitleSize servicesTextSize servicesX servicesY servicesButtonsSize contactTitleSize contactTextSize contactButtonsSize contactX contactY globalButtonsSize threeDDepth threeDRotation".split(" ");
   const initial={};
-  keys.forEach(k=>{const n=Number(getComputedStyle(root).getPropertyValue("--vc-"+k.replace(/[A-Z]/g,m=>"-"+m.toLowerCase())).trim());initial[k]=Number.isFinite(n)&&n!==0?n:100;});
+  keys.forEach(k=>{const raw=getComputedStyle(root).getPropertyValue("--vc-"+k.replace(/[A-Z]/g,m=>"-"+m.toLowerCase())).trim();const fallback=(k.endsWith("X")||k.endsWith("Y"))?0:100;const n=raw===""?fallback:Number(raw);initial[k]=Number.isFinite(n)?n:fallback;});
   apply(initial);
   window.addEventListener("message",event=>{
     if(event.origin!==window.location.origin||event.source!==window.parent)return;
