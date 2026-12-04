@@ -4,24 +4,10 @@
 #top .section-head h2{font-size:calc(1em*var(--vc-section-title-scale,1))!important;translate:var(--vc-section-title-x,0px) var(--vc-section-title-y,0px)}
 #work .project-grid[data-view="3d"].carousel-ready{--carousel-card-width:calc(clamp(218px,19vw,278px)*var(--work-card-scale,1.3))}
 #work .project-grid[data-view="3d"].carousel-ready>.project h3{font-size:calc(clamp(.72rem,1.1vw,.88rem)*var(--work-caption-scale,1))!important}
-#archive .archive-grid[data-view="3d"].carousel-ready{--archive-orbit-width:calc(clamp(218px,19vw,278px)*var(--archive-card-scale,1.3))}
-#archive .archive-grid[data-view="3d"].carousel-ready>.archive-item figcaption{font-size:calc(.82rem*var(--archive-caption-scale,1))!important}
+#archive .archive-grid{--archive-card-scale:var(--vc-archive-card-scale,1)}
+#archive .archive-item figcaption{font-size:calc(.72rem*var(--vc-archive-caption-scale,1))}
 .motion-project-grid [data-motion-case]{scale:var(--motion-card-scale,1)}
 @media(max-width:850px){#main-hero-title{font-size:calc(clamp(3rem,14vw,5.5rem)*var(--vc-hero-title-scale,1))!important}}
-
 #work .curated-stage{translate:var(--vc-work-card-x,0px) var(--vc-work-card-y,0px)}
 #archive .archive-orbital-stage{translate:var(--vc-archive-card-x,0px) var(--vc-archive-card-y,0px)}
 .motion-project-grid{translate:var(--vc-motion-card-x,0px) var(--vc-motion-card-y,0px)}
-
-
-/* Archive 3D — remove the intrusive hover call-to-action.
-   Keep the artwork itself clickable through the existing image preview behavior. */
-#archive .archive-grid[data-view="3d"].carousel-ready .archive-item::before,
-#archive .archive-grid[data-view="3d"].carousel-ready .archive-item::after,
-#archive .archive-grid[data-view="3d"].carousel-ready .archive-item :is(a, button, [role="link"], .view-project, .project-overlay, .archive-view-link) {
-  display: none !important;
-  content: none !important;
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-}
