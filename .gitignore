@@ -22,3 +22,6 @@ Thumbs.db
 .vercel/
 node_modules/
 .env*
+
+# Ignore accidental local debug output files.
+*debug_out.txt

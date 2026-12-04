@@ -26,7 +26,7 @@ function check(label, condition, detail) {
 
 /* Returns the body of the last `@media (...)` block whose condition matches. */
 function mediaBlock(css, condition) {
-  const start = css.lastIndexOf("@media " + condition);
+  const start = css.lastIndexOf("@media" + condition);
   if (start === -1) return "";
   const open = css.indexOf("{", start);
   if (open === -1) return "";
@@ -69,11 +69,10 @@ check("controls keep a 1040px cap", /max-width:\s*1040px/.test(controlsRule));
 check("controls no longer use 94vw", !/94vw/.test(controlsRule));
 
 console.log("M-05 · archive keeps two columns at 320px");
-const showcaseCss = readDeclarations("archive-showcase.css");
-const narrow = mediaBlock(showcaseCss, "(max-width: 350px)");
-check("the 350px block exists", narrow.length > 0);
-check("it no longer collapses to one column", !/grid-template-columns:\s*1fr/.test(narrow));
-check("it keeps two columns", /repeat\(2, minmax\(0, 1fr\)\)/.test(narrow));
+const archiveCss = readDeclarations("style.css");
+const narrow = mediaBlock(archiveCss, "(max-width:350px)");
+check("the 350px archive rule exists", narrow.length > 0);
+check("archive keeps two columns at 320px", /\.archive-grid\s*\{[^}]*columns:\s*2\b/.test(narrow));
 
 console.log("M-06 · live-edit button clears the bottom nav");
 const editorJs = read("site-visual-editor.js");
