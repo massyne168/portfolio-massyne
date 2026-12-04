@@ -6,6 +6,8 @@
   if(!stage||!grid)return;
   const all=[...grid.querySelectorAll(":scope > .archive-item")];
   if(!all.length)return;
+  /* The 3D layout is intentionally opt-in: activate it before the first frame. */
+  grid.classList.add("carousel-ready");
   const $=s=>stage.querySelector(s);
   const prev=$(".archive-orbital-prev"),next=$(".archive-orbital-next"),play=$(".archive-orbital-play");
   const position=$(".archive-orbital-position"),name=$(".archive-orbital-current");
@@ -37,7 +39,7 @@
     card.addEventListener("pointerleave",()=>{hover=false;card.classList.remove("is-hovered");const s=states.get(card);s.tx=0;s.ty=0;s.tz=0});
   };
   all.forEach(init);
-  const setCards=()=>{cards=all.filter(c=>!c.hidden&&!c.classList.contains("is-hidden"));count=cards.length;active=0;current=0;target=0;cards.forEach(c=>{c.style.visibility="";c.style.opacity="";c.style.pointerEvents=""});update();};
+  const setCards=()=>{cards=all.filter(c=>!c.hidden&&!c.classList.contains("is-hidden"));count=cards.length;active=0;current=0;target=0;cards.forEach(c=>{c.style.visibility="";c.style.opacity="";c.style.pointerEvents="";c.removeAttribute("aria-hidden");c.tabIndex=0});grid.classList.add("carousel-ready");update();if(count){cards.forEach((card,i)=>{const s=states.get(card);if(s){s.x=s.y=s.z=s.tx=s.ty=s.tz=0}})}};
   const paint=(t)=>{
     if(visible&&!document.hidden&&count){
       const time=t*.001;let diff=target-current;diff=((diff+count*1.5)%count)-count*.5;
@@ -71,7 +73,7 @@
   const endScrub=()=>{scrubbing=false};scrub?.addEventListener("pointerup",endScrub);scrub?.addEventListener("pointercancel",endScrub);
   scrub?.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();go(target+1)}if(e.key==="ArrowLeft"){e.preventDefault();go(target-1)}});
   stage.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")hover=true});stage.addEventListener("pointerleave",()=>hover=false);
-  grid.addEventListener("archivefilterchange",()=>{setCards();syncTimer()});
+  grid.addEventListener("archivefilterchange",()=>{setCards();syncTimer();if(visible&&!raf)raf=requestAnimationFrame(paint)});
   if("IntersectionObserver"in window){new IntersectionObserver(entries=>{visible=entries.some(e=>e.isIntersecting);if(visible&&!raf)raf=requestAnimationFrame(paint)} ,{threshold:.12}).observe(stage)}else{visible=true;raf=requestAnimationFrame(paint)}
   reduced.addEventListener?.("change",()=>{paused=reduced.matches;syncTimer()});
   document.addEventListener("visibilitychange",()=>{syncTimer();if(!document.hidden&&visible&&!raf)raf=requestAnimationFrame(paint)});
