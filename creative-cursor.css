@@ -8,3 +8,6 @@
 .creative-cursor.is-project .creative-cursor-label{opacity:1;transform:translateY(0)}
 .creative-cursor.is-project .creative-cursor-dot{width:32px;height:32px;left:-16px;top:-16px;border-color:var(--site-light, var(--site-light, #FCF6F5));background:color-mix(in srgb, var(--site-accent, var(--site-accent, #990011)) 22%, transparent)}
 @media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.creative-cursor{display:none!important}}
+
+/* Archive cards stay clean: no floating VIEW PROJECT label over the artwork. */
+.creative-cursor.is-archive .creative-cursor-label{display:none!important}
