@@ -13,6 +13,9 @@
   root.style.setProperty("--archive-card-scale",String(percent("archive-card-scale")));
   root.style.setProperty("--motion-card-scale",String(percent("motion-card-scale")));
   root.style.setProperty("--work-caption-scale",String(percent("work-caption-size")));
+  root.style.setProperty("--vc-hero-title-scale",String(percent("hero-title-size")));
+  root.style.setProperty("--vc-hero-text-scale",String(percent("hero-text-size")));
+  root.style.setProperty("--vc-section-title-scale",String(percent("section-title-size")));
   root.style.setProperty("--archive-caption-scale",String(percent("archive-caption-size")));
   root.style.setProperty("--visual-3d-depth",String(percent("three-d-depth")));
   root.style.setProperty("--visual-3d-rotation",String(percent("three-d-rotation")));
