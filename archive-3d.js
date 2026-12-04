@@ -29,12 +29,14 @@
   };
   const preloadCard=card=>{
     const img=card?.querySelector("img");
-    if(!img||img.dataset.archivePreload==="1")return;
-    img.dataset.archivePreload="1";
-    img.loading="eager";
-    img.decoding="async";
-    if(img.complete&&img.naturalWidth)return;
-    if(typeof img.decode==="function")img.decode().catch(()=>{});
+    if(!img)return Promise.resolve();
+    img.loading="eager";img.decoding="async";img.fetchPriority="high";
+    if(img.complete&&img.naturalWidth)return Promise.resolve();
+    if(!img.dataset.archivePreloadPromise){
+      img.dataset.archivePreloadPromise="pending";
+      img.dataset.archivePreloadPromiseValue=(typeof img.decode==="function"?img.decode():new Promise(resolve=>{img.addEventListener("load",resolve,{once:true});img.addEventListener("error",resolve,{once:true})})).catch(()=>{}).then(()=>{img.dataset.archivePreloadPromise="ready"});
+    }
+    return Promise.resolve(img.dataset.archivePreloadPromiseValue);
   };
   const init=card=>{
     const img=card.querySelector("img");
@@ -62,7 +64,7 @@
       let closest=0,min=Infinity;
       cards.forEach((card,i)=>{const s=states.get(card);if(!s)return;s.x+=(s.tx-s.x)*.08;s.y+=(s.ty-s.y)*.08;s.z+=(s.tz-s.z)*.08;const off=nearest(i,current),abs=Math.abs(off);if(abs<4.6)preloadCard(card);if(abs<min){min=abs;closest=i}const angle=off*(mobile?32:29)*Math.PI/180,boost=Math.max(0,1-abs)*120*depth,x=Math.sin(angle)*radius,z=(Math.cos(angle)-1)*radius*1.24*depth+boost,rot=-angle*180/Math.PI*1.28*rotation,lev=reduced.matches?0:Math.sin(time*2.2+i*1.15)*4.5;
         /* Keep the outgoing and incoming cards rendered throughout the hand-off. */
-        card.style.visibility="visible";card.style.pointerEvents=abs<2.5?"auto":"none";card.style.zIndex=String(100-Math.round(abs*15));card.style.opacity=Math.max(.16,abs<=1.5?1:1-(abs-1.5)/5.2).toFixed(3);
+        card.style.visibility=abs>3.6?"hidden":"visible";card.style.pointerEvents=abs<2.5?"auto":"none";card.style.zIndex=String(100-Math.round(abs*15));card.style.opacity=Math.max(.16,abs<=1.5?1:1-(abs-1.5)/5.2).toFixed(3);
         card.style.transform="translate3d(calc(-50% + "+x.toFixed(1)+"px),calc(-50% + "+lev.toFixed(1)+"px),"+(z+s.z).toFixed(1)+"px) rotateX("+s.x.toFixed(2)+"deg) rotateY("+(rot+s.y).toFixed(2)+"deg)";
         card.classList.toggle("is-carousel-active",abs<.45);card.setAttribute("aria-hidden",String(abs>=2.5));card.tabIndex=abs<.45?0:-1;
       });
@@ -71,18 +73,19 @@
     }
     if(visible&&!document.hidden)raf=requestAnimationFrame(paint);else raf=0;
   };
-  const go=n=>{if(!count)return;act();target=((Math.round(n)%count)+count)%count};
+  let navigationToken=0;
+  const go=n=>{if(!count)return;act();const nextIndex=((Math.round(n)%count)+count)%count,token=++navigationToken;const card=cards[nextIndex];preloadCard(card).then(()=>{if(token===navigationToken)target=nextIndex});};
   prev?.addEventListener("click",()=>go(target-1));next?.addEventListener("click",()=>go(target+1));
   const canPlay=()=>visible&&!document.hidden&&!reduced.matches&&!paused&&!hover&&!scrubbing&&performance.now()-lastInput>6500&&!dialog?.open;
-  const syncTimer=()=>{clearInterval(timer);if(!paused&&!reduced.matches)timer=setInterval(()=>{if(canPlay())target=(target+1)%count},3900);if(play){play.hidden=reduced.matches;play.textContent=paused?"PLAY":"PAUSE";play.setAttribute("aria-pressed",String(paused))}};
+  const syncTimer=()=>{clearInterval(timer);if(!paused&&!reduced.matches)timer=setInterval(()=>{if(canPlay())go(target+1)},3900);if(play){play.hidden=reduced.matches;play.textContent=paused?"PLAY":"PAUSE";play.setAttribute("aria-pressed",String(paused))}};
   play?.addEventListener("click",()=>{paused=!paused;act();syncTimer()});
   grid.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:target,moving:false};act()});
   grid.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moving&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15){drag.moving=true;grid.classList.add("is-dragging");try{grid.setPointerCapture(e.pointerId)}catch(_){}}if(drag.moving){target=drag.start-dx/(innerWidth<=850?210:320);e.preventDefault()}});
-  const end=e=>{if(!drag||drag.id!==e.pointerId)return;if(drag.moving)target=Math.round(target);drag=null;grid.classList.remove("is-dragging")};grid.addEventListener("pointerup",end);grid.addEventListener("pointercancel",end);grid.addEventListener("lostpointercapture",end);
+  const end=e=>{if(!drag||drag.id!==e.pointerId)return;if(drag.moving)go(Math.round(target));drag=null;grid.classList.remove("is-dragging")};grid.addEventListener("pointerup",end);grid.addEventListener("pointercancel",end);grid.addEventListener("lostpointercapture",end);
   grid.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY)*1.15)return;e.preventDefault();if(performance.now()-wheelAt<380)return;wheelAt=performance.now();go(target+Math.sign(e.deltaX))},{passive:false});
   scrub?.addEventListener("pointerdown",e=>{scrubbing=true;const r=scrub.getBoundingClientRect();target=Math.round(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*(count-1));scrub.setPointerCapture(e.pointerId);act()});
   scrub?.addEventListener("pointermove",e=>{if(!scrubbing)return;const r=scrub.getBoundingClientRect();target=Math.round(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*(count-1))});
-  const endScrub=()=>{scrubbing=false};scrub?.addEventListener("pointerup",endScrub);scrub?.addEventListener("pointercancel",endScrub);
+  const endScrub=()=>{scrubbing=false;go(target)};scrub?.addEventListener("pointerup",endScrub);scrub?.addEventListener("pointercancel",endScrub);
   scrub?.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();go(target+1)}if(e.key==="ArrowLeft"){e.preventDefault();go(target-1)}});
   stage.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")hover=true});stage.addEventListener("pointerleave",()=>hover=false);
   grid.addEventListener("archivefilterchange",()=>{setCards();syncTimer();if(visible&&!raf)raf=requestAnimationFrame(paint)});
