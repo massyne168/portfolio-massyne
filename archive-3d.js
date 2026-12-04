@@ -18,11 +18,6 @@
   let cards=all.filter(x=>!x.hidden),count=cards.length,active=0,current=0,target=0,visible=false,hover=false,paused=reduced.matches,drag=null,scrubbing=false,raf=0,timer=0,lastInput=0,wheelAt=0;
   const states=new WeakMap();
   // Track hover against the original hit area; transformed cards must not trigger their own pointerleave.
-  let hoveredCard=null;
-  // Hover is decorative only: never alter the card transform while the pointer is over it.
-  // This keeps the 3D hit area stable and eliminates hover feedback/escape glitches.
-  const clearCardHover=()=>{if(!hoveredCard)return;hoveredCard.classList.remove("is-hovered");hoveredCard=null;};
-  window.addEventListener("blur",clearCardHover);
   const label=card=>card.querySelector("figcaption")?.childNodes?.[0]?.textContent?.trim()||"Archive artwork";
   const nearest=(i,center)=>{let d=(i-center)%count;if(d>count/2)d-=count;if(d< -count/2)d+=count;return d};
   const act=()=>{lastInput=performance.now()};
@@ -54,8 +49,6 @@
     if(!card.querySelector(".orbital-floor-reflection")){const r=document.createElement("span");r.className="orbital-floor-reflection";r.setAttribute("aria-hidden","true");card.append(r)}
     if(!card.querySelector(".orbital-card-sheen")){const r=document.createElement("span");r.className="orbital-card-sheen";r.setAttribute("aria-hidden","true");card.append(r)}
     states.set(card,{tiltX:0,tiltY:0,liftZ:0,targetTiltX:0,targetTiltY:0,targetLiftZ:0});
-    card.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"&&!(drag&&drag.moving)){clearCardHover();hoveredCard=card;card.classList.add("is-hovered")}});
-    card.addEventListener("pointerleave",()=>{if(hoveredCard===card)clearCardHover()});
   };
   all.forEach(init);
   const setCards=()=>{cards=all.filter(c=>!c.hidden&&!c.classList.contains("is-hidden"));count=cards.length;active=0;current=0;target=0;cards.forEach(c=>{c.style.visibility="";c.style.opacity="";c.style.pointerEvents="";c.removeAttribute("aria-hidden");c.tabIndex=0});grid.classList.add("carousel-ready");update();if(count){cards.forEach((card,i)=>{const s=states.get(card);if(s){s.tiltX=s.tiltY=s.liftZ=s.targetTiltX=s.targetTiltY=s.targetLiftZ=0}if(i<7)preloadCard(card)})}};
@@ -66,7 +59,7 @@
       const mobile=innerWidth<=850,radius=mobile?Math.min(540,innerWidth*.82):Math.min(960,Math.max(500,innerWidth*.58));
       const root=getComputedStyle(document.documentElement),depth=Math.max(.6,Math.min(1.5,Number(root.getPropertyValue("--visual-3d-depth"))||1)),rotation=Math.max(.6,Math.min(1.5,Number(root.getPropertyValue("--visual-3d-rotation"))||1));
       let closest=0,min=Infinity;
-      cards.forEach((card,i)=>{const s=states.get(card);if(!s)return;s.tiltX+=(s.targetTiltX-s.tiltX)*.08;s.tiltY+=(s.targetTiltY-s.tiltY)*.08;s.liftZ+=(s.targetLiftZ-s.liftZ)*.08;const off=nearest(i,current),abs=Math.abs(off);if(abs<4.6)preloadCard(card);if(abs<min){min=abs;closest=i}const angle=off*(mobile?32:29)*Math.PI/180,boost=Math.max(0,1-abs)*120*depth,x=Math.sin(angle)*radius,z=(Math.cos(angle)-1)*radius*1.24*depth+boost,rot=-angle*180/Math.PI*1.28*rotation,lev=reduced.matches?0:Math.sin(time*2.2+i*1.15)*4.5;
+      cards.forEach((card,i)=>{const s=states.get(card);if(!s)return;s.tiltX+=(s.targetTiltX-s.tiltX)*.08;s.tiltY+=(s.targetTiltY-s.tiltY)*.08;s.liftZ+=(s.targetLiftZ-s.liftZ)*.08;const off=nearest(i,current),abs=Math.abs(off);if(abs<4.6)preloadCard(card);if(abs<min){min=abs;closest=i}const angle=off*(mobile?32:29)*Math.PI/180,boost=Math.max(0,1-abs)*120*depth,x=Math.sin(angle)*radius,z=(Math.cos(angle)-1)*radius*1.24*depth+boost,rot=-angle*180/Math.PI*1.28*rotation,lev=0;
         /* Keep the outgoing and incoming cards rendered throughout the hand-off. */
         if(abs>3.35){card.style.opacity="0";card.style.visibility="hidden";card.style.pointerEvents="none";return}
         card.style.visibility="visible";card.style.pointerEvents=abs<2.5?"auto":"none";card.style.zIndex=String(100-Math.round(abs*15));card.style.willChange=abs<2.6?"transform, opacity":"auto";card.style.opacity=(abs<=1.5?1:Math.max(0,1-(abs-1.5)/1.7)).toFixed(3);
@@ -78,7 +71,7 @@
     }
     if(visible&&!document.hidden)raf=requestAnimationFrame(paint);else raf=0;
   };
-  const go=n=>{if(!count)return;clearCardHover();act();target=((Math.round(n)%count)+count)%count;for(let d=-4;d<=4;d++){const i=((target+d)%count+count)%count;preloadCard(cards[i]);}};
+  const go=n=>{if(!count)return;act();target=((Math.round(n)%count)+count)%count;for(let d=-4;d<=4;d++){const i=((target+d)%count+count)%count;preloadCard(cards[i]);}};
   prev?.addEventListener("click",()=>go(target-1));next?.addEventListener("click",()=>go(target+1));
   grid.addEventListener("click",e=>{const card=e.target.closest(".archive-item");if(!card)return;const i=cards.indexOf(card);if(i<0)return;const off=nearest(i,current);if(Math.abs(off)>.45){e.preventDefault();e.stopPropagation();go(current+off)}},true);
   const canPlay=()=>visible&&!document.hidden&&!reduced.matches&&!paused&&!hover&&!scrubbing&&performance.now()-lastInput>6500&&!dialog?.open;
