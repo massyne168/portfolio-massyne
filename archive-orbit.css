@@ -1,0 +1,107 @@
+/* MASSYNE — Archive orbital stage, sharing WORK's visual language and geometry. */
+#archive .archive-grid[data-orbit="3d"] {
+  --archive-card-width: clamp(210px, 18.5vw, 270px);
+  position: relative !important;
+  display: block !important;
+  width: 100%;
+  height: clamp(480px, 52vw, 590px);
+  min-height: 450px;
+  perspective: 1200px;
+  perspective-origin: 50% 48%;
+  transform-style: preserve-3d;
+  overflow: visible !important;
+  touch-action: pan-y;
+  cursor: grab;
+  isolation: isolate;
+}
+#archive .archive-grid[data-orbit="3d"].is-dragging { cursor: grabbing; }
+#archive .archive-grid[data-orbit="3d"] > .archive-item {
+  position: absolute !important;
+  left: 50%;
+  top: 50%;
+  display: block !important;
+  width: var(--archive-card-width);
+  height: auto;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  transition: opacity .4s ease, visibility .4s ease;
+  cursor: pointer;
+}
+#archive .archive-grid[data-orbit="3d"] > .archive-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 430px;
+  object-fit: contain;
+  border-radius: 2px;
+  box-shadow: 0 22px 58px rgba(0,0,0,.48);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+#archive .archive-grid[data-orbit="3d"] > .archive-item figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 2px 0;
+  color: rgba(245,235,208,.88);
+  font: 500 10px/1.4 "JetBrains Mono", monospace;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  background: transparent;
+}
+#archive .archive-item .orbital-reticles {
+  position: absolute; inset: -8px; pointer-events: none; z-index: 2;
+}
+#archive .archive-item .reticle {
+  position: absolute; width: 13px; height: 13px;
+  border-color: #c81024; border-style: solid; opacity: .9;
+}
+#archive .archive-item .reticle-tl { top:0;left:0;border-width:1px 0 0 1px; }
+#archive .archive-item .reticle-tr { top:0;right:0;border-width:1px 1px 0 0; }
+#archive .archive-item .reticle-bl { bottom:0;left:0;border-width:0 0 1px 1px; }
+#archive .archive-item .reticle-br { bottom:0;right:0;border-width:0 1px 1px 0; }
+#archive .archive-item .orbital-floor-reflection {
+  position:absolute; left:8%; right:8%; bottom:-24px; height:22px;
+  background:linear-gradient(180deg,rgba(220,225,235,.14),transparent);
+  filter:blur(12px); transform:scaleY(-1); opacity:.35; pointer-events:none;
+}
+#archive .archive-item .orbital-card-sheen {
+  position:absolute; inset:0; pointer-events:none; opacity:0;
+  background:radial-gradient(circle at var(--sheen-x,50%) var(--sheen-y,50%),rgba(255,255,255,.18),transparent 42%);
+  mix-blend-mode:screen; transition:opacity .25s ease;
+}
+#archive .archive-item.is-hovered .orbital-card-sheen { opacity:1; }
+#archive .archive-orbit-controls {
+  display:flex; align-items:center; justify-content:center; gap:18px;
+  margin:8px auto 22px; color:rgba(245,235,208,.78);
+  font:500 10px/1.4 "JetBrains Mono",monospace; letter-spacing:.12em;
+}
+#archive .archive-orbit-controls button {
+  width:38px;height:38px;border:1px solid rgba(255,255,255,.25);
+  border-radius:50%;background:rgba(255,255,255,.035);color:#fff;
+  cursor:pointer;transition:background .2s,border-color .2s,transform .2s;
+}
+#archive .archive-orbit-controls button:hover {
+  background:rgba(200,16,36,.2);border-color:rgba(255,85,115,.7);transform:translateY(-2px);
+}
+#archive .archive-orbit-controls button:disabled { opacity:.35;cursor:not-allowed;transform:none; }
+#archive .archive-orbit-controls [data-orbit-count] { min-width:90px;text-align:center; }
+#archive .archive-grid[data-orbit="3d"] > .archive-item[hidden],
+#archive .archive-grid[data-orbit="3d"] > .archive-item.is-hidden { display:none !important; }
+@media (max-width:850px) {
+  #archive .archive-grid[data-orbit="3d"] { height:460px;min-height:430px; }
+  #archive .archive-grid[data-orbit="3d"] { --archive-card-width:clamp(175px,48vw,220px); }
+  #archive .archive-grid[data-orbit="3d"] > .archive-item img { max-height:340px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #archive .archive-grid[data-orbit="3d"] > .archive-item,
+  #archive .archive-orbit-controls button { transition:none !important; }
+}
