@@ -99,6 +99,14 @@
   #archive .archive-item figcaption span { transition: none; }
 }
 
+/* 3D carousel hover isolation: no card drop/scale when the pointer lands on artwork. */
+#archive .archive-grid[data-view="3d"].carousel-ready>.archive-item:hover,
+#archive .archive-grid[data-view="3d"].carousel-ready>.archive-item:focus-visible{box-shadow:none}
+#archive .archive-grid[data-view="3d"].carousel-ready>.archive-item:hover img,
+#archive .archive-grid[data-view="3d"].carousel-ready>.archive-item:focus-visible img{transform:translateZ(0)!important}
+#archive .archive-grid[data-view="3d"].carousel-ready>.archive-item:hover figcaption span,
+#archive .archive-grid[data-view="3d"].carousel-ready>.archive-item:focus-visible figcaption span{transform:none!important}
+
 /* Archive — same deep orbital presentation language as WORK */
 #archive .archive-orbital-stage{position:relative;isolation:isolate;width:100%;padding:10px 0 18px;overflow:visible}
 #archive .archive-orbital-controls{display:flex;align-items:center;justify-content:space-between;gap:18px;max-width:1040px;margin:16px auto 0;padding:0 8px;position:relative;z-index:30;font-family:var(--mono,'IBM Plex Mono',monospace)}
