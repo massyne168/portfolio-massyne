@@ -27,16 +27,17 @@
     const pct=count>1?active/(count-1)*100:100;
     if(progress)progress.style.width=pct+"%";if(thumb)thumb.style.left=pct+"%";
   };
+  const imageReady=new WeakMap();
   const preloadCard=card=>{
     const img=card?.querySelector("img");
     if(!img)return Promise.resolve();
     img.loading="eager";img.decoding="async";img.fetchPriority="high";
     if(img.complete&&img.naturalWidth)return Promise.resolve();
-    if(!img.dataset.archivePreloadPromise){
-      img.dataset.archivePreloadPromise="pending";
-      img.dataset.archivePreloadPromiseValue=(typeof img.decode==="function"?img.decode():new Promise(resolve=>{img.addEventListener("load",resolve,{once:true});img.addEventListener("error",resolve,{once:true})})).catch(()=>{}).then(()=>{img.dataset.archivePreloadPromise="ready"});
+    if(!imageReady.has(img)){
+      const ready=(typeof img.decode==="function"?img.decode():new Promise(resolve=>{img.addEventListener("load",resolve,{once:true});img.addEventListener("error",resolve,{once:true})})).catch(()=>{});
+      imageReady.set(img,ready);
     }
-    return Promise.resolve(img.dataset.archivePreloadPromiseValue);
+    return imageReady.get(img);
   };
   const init=card=>{
     const img=card.querySelector("img");
