@@ -885,11 +885,27 @@
         </div>
         <section class="vc-live-site-panel" aria-label="Live portfolio preview">
           <div class="vc-live-site-head"><div><span class="eyebrow">03 / LIVE SITE</span><h2>Live website preview</h2><p>Unsaved changes appear here only in your private Studio session.</p></div><a href="/" target="_blank" rel="noopener noreferrer">Open full site ↗</a></div>
-          <iframe class="vc-live-site-frame" id="vc-live-site-frame" src="/?studio-live-preview=1" title="Live MASSYNE website preview" loading="eager"></iframe>
+          <div class="vc-live-site-viewport" id="vc-live-site-viewport"><iframe class="vc-live-site-frame" id="vc-live-site-frame" src="/?studio-live-preview=1" title="Live MASSYNE desktop website preview at 1440 pixel viewport" loading="eager"></iframe></div>
         </section>
       </div>`;
     const liveFrame = document.getElementById("vc-live-site-frame");
-    if (liveFrame) liveFrame.addEventListener("load", () => applyVisualPreview(v), { once: true });
+    const liveViewport = document.getElementById("vc-live-site-viewport");
+    if (liveFrame && liveViewport) {
+      const desktopWidth = 1440;
+      const desktopHeight = 1100;
+      liveFrame.style.width = desktopWidth + "px";
+      liveFrame.style.height = desktopHeight + "px";
+      const fitDesktopPreview = () => {
+        const scale = Math.min(1, liveViewport.clientWidth / desktopWidth);
+        liveFrame.style.transform = "scale(" + scale + ")";
+        liveFrame.style.transformOrigin = "top left";
+        liveViewport.style.height = (desktopHeight * scale) + "px";
+      };
+      fitDesktopPreview();
+      if ("ResizeObserver" in window) new ResizeObserver(fitDesktopPreview).observe(liveViewport);
+      else window.addEventListener("resize", fitDesktopPreview);
+      liveFrame.addEventListener("load", () => applyVisualPreview(v), { once: true });
+    }
     applyVisualPreview(v);
   }
   function applyVisualPreview(value) {
