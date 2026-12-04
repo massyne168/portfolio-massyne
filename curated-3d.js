@@ -33,6 +33,11 @@
 
   if (!grid || !stage || !allCards.length) return;
 
+  const isWorkActive = () => window.MASSYNE_SESSIONS
+    ? window.MASSYNE_SESSIONS.isActive("work")
+    : !document.hidden && !stage.closest("[hidden]");
+  const canRunPhysics = () => mode === "3d" && visible && !document.hidden && count > 0 && isWorkActive();
+
   let count = cards.length;
   let mode = "3d";
   let active = 0;
@@ -233,7 +238,8 @@
 
   // 60fps Deep 3D Curved Orbital Physics Loop
   function physicsLoop(timestamp) {
-    if (mode === "3d" && visible && !document.hidden && count > 0) {
+    animationId = null;
+    if (canRunPhysics()) {
       const time = timestamp * 0.001; // seconds
 
       // Silky smooth orbital inertia lerp
@@ -324,8 +330,17 @@
       }
     }
 
-    animationId = window.requestAnimationFrame(physicsLoop);
+    if (canRunPhysics()) animationId = window.requestAnimationFrame(physicsLoop);
   }
+
+  const schedulePhysics = () => {
+    if (canRunPhysics() && !animationId) animationId = window.requestAnimationFrame(physicsLoop);
+  };
+  const stopPhysics = () => {
+    if (animationId) window.cancelAnimationFrame(animationId);
+    animationId = null;
+    if (playback) { window.clearInterval(playback); playback = null; }
+  };
 
   const changeSlide = (index, isManual = true) => {
     if (isManual) userAction();
@@ -353,7 +368,7 @@
       window.clearInterval(playback);
       playback = null;
     }
-    if (mode !== "3d" || motion.matches || userPaused) return;
+    if (!isWorkActive() || mode !== "3d" || motion.matches || userPaused) return;
     playback = window.setInterval(() => {
       if (canPlay()) changeSlide(targetPos + 1, false);
     }, 3900);
@@ -386,7 +401,7 @@
 
     if (is3D) {
       updateLabels(active, currentFilterCategory);
-      if (!animationId) animationId = window.requestAnimationFrame(physicsLoop);
+      schedulePhysics();
     } else {
       cards.forEach(card => {
         card.classList.remove("is-carousel-active", "is-carousel-near", "is-hovered");
@@ -569,14 +584,13 @@
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver(entries => {
       visible = entries.some(entry => entry.isIntersecting);
-      if (visible && mode === "3d" && !animationId) {
-        animationId = window.requestAnimationFrame(physicsLoop);
-      }
+      if (visible) schedulePhysics();
+      else stopPhysics();
     }, { threshold: 0.15 });
     observer.observe(stage);
   } else {
     visible = true;
-    animationId = window.requestAnimationFrame(physicsLoop);
+    schedulePhysics();
   }
 
   // Live Category Filtering Integration (All Artwork & Mockups)
@@ -655,7 +669,17 @@
   });
 
   document.addEventListener("visibilitychange", () => {
-    updatePlayback();
+    if (document.hidden) stopPhysics();
+    else { schedulePhysics(); updatePlayback(); }
+  });
+
+  document.addEventListener("massyne:sessionchange", event => {
+    if (event.detail.key === "work") { schedulePhysics(); updatePlayback(); }
+    else stopPhysics();
+  });
+  document.addEventListener("massyne:sessionvisibility", event => {
+    if (event.detail.hidden || event.detail.key !== "work") stopPhysics();
+    else { schedulePhysics(); updatePlayback(); }
   });
 
   // Activate 3D Orbital Ring layout
