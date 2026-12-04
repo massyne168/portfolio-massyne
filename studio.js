@@ -867,37 +867,35 @@
       <input id="vc-${key}" type="range" min="${min}" max="${max}" step="1" value="${v[key]}" data-visual-key="${key}"></label>`;
     contentRoot.innerHTML = `
       ${heading("STUDIO / VISUAL", "Visual controls", "Private design tuning. Changes affect the public presentation only after you save and publish.")}
-      <div class="vc-layout">
-        <section class="form-panel vc-panel"><div class="vc-panel-head"><span class="eyebrow">01 / TYPOGRAPHY</span><h2>Text & titles</h2><p>Adjust scale and placement without editing code.</p></div>
-          <div class="vc-group"><h3>Hero title</h3>${range("heroTitleSize","Font size",70,150)}${range("heroTitleX","Position X",-120,120,"px")}${range("heroTitleY","Position Y",-120,120,"px")}</div>
-          <div class="vc-group"><h3>Hero description</h3>${range("heroTextSize","Font size",70,150)}${range("heroTextX","Position X",-120,120,"px")}${range("heroTextY","Position Y",-120,120,"px")}</div>
-          <div class="vc-group"><h3>Section titles</h3>${range("sectionTitleSize","Font size",70,150)}${range("sectionTitleX","Position X",-120,120,"px")}${range("sectionTitleY","Position Y",-120,120,"px")}</div>
-        </section>
-        <section class="form-panel vc-panel"><div class="vc-panel-head"><span class="eyebrow">02 / ARTWORK</span><h2>Design scale</h2><p>Control the size of visual work cards across the site.</p></div>
-          <div class="vc-group"><h3>Curated Works / WORK</h3>${range("workCardScale","Card scale",70,150)}${range("workCardX","Stage position X",-120,120,"px")}${range("workCardY","Stage position Y",-120,120,"px")}${range("workCaptionSize","Title & caption size",70,150)}</div>
-          <div class="vc-group"><h3>Archive</h3>${range("archiveCardScale","Card scale",70,150)}${range("archiveCardX","Stage position X",-120,120,"px")}${range("archiveCardY","Stage position Y",-120,120,"px")}${range("archiveCaptionSize","Title & caption size",70,150)}</div>
-          <div class="vc-group"><h3>Motion</h3>${range("motionCardScale","Card scale",70,150)}${range("motionCardX","Stage position X",-120,120,"px")}${range("motionCardY","Stage position Y",-120,120,"px")}</div>
-          <div class="vc-group"><h3>3D engine</h3>${range("threeDDepth","Orbital depth",60,150)}${range("threeDRotation","3D rotation intensity",60,150)}</div>
-        </section>
-        <section class="vc-preview-panel"><div><span class="eyebrow">03 / LIVE PREVIEW</span><h2>Changes preview instantly</h2><p>Preview is local to this Studio session until saved. The public site receives only the saved settings — never this control panel.</p></div>
-          <div class="vc-preview-stage"><span class="vc-preview-kicker">MASSYNE / CREATIVE DIRECTION</span><strong>DESIGN<br><em>WITH PURPOSE.</em></strong><p>Typography, composition and depth — tuned from one private console.</p><div class="vc-preview-cards"><i></i><i></i><i></i></div></div>
+      <div class="vc-layout vc-live-layout">
+        <div class="vc-controls-column">
+          <section class="form-panel vc-panel"><div class="vc-panel-head"><span class="eyebrow">01 / TYPOGRAPHY</span><h2>Text & titles</h2><p>Adjust scale and placement without editing code.</p></div>
+            <div class="vc-group"><h3>Hero title</h3>\${range("heroTitleSize","Font size",70,150)}\${range("heroTitleX","Position X",-120,120,"px")}\${range("heroTitleY","Position Y",-120,120,"px")}</div>
+            <div class="vc-group"><h3>Hero description</h3>\${range("heroTextSize","Font size",70,150)}\${range("heroTextX","Position X",-120,120,"px")}\${range("heroTextY","Position Y",-120,120,"px")}</div>
+            <div class="vc-group"><h3>Section titles</h3>\${range("sectionTitleSize","Font size",70,150)}\${range("sectionTitleX","Position X",-120,120,"px")}\${range("sectionTitleY","Position Y",-120,120,"px")}</div>
+          </section>
+          <section class="form-panel vc-panel"><div class="vc-panel-head"><span class="eyebrow">02 / ARTWORK</span><h2>Design scale</h2><p>Control the size of visual work cards across the site.</p></div>
+            <div class="vc-group"><h3>Curated Works / WORK</h3>\${range("workCardScale","Card scale",70,150)}\${range("workCardX","Stage position X",-120,120,"px")}\${range("workCardY","Stage position Y",-120,120,"px")}\${range("workCaptionSize","Title & caption size",70,150)}</div>
+            <div class="vc-group"><h3>Archive</h3>\${range("archiveCardScale","Card scale",70,150)}\${range("archiveCardX","Stage position X",-120,120,"px")}\${range("archiveCardY","Stage position Y",-120,120,"px")}\${range("archiveCaptionSize","Title & caption size",70,150)}</div>
+            <div class="vc-group"><h3>Motion</h3>\${range("motionCardScale","Card scale",70,150)}\${range("motionCardX","Stage position X",-120,120,"px")}\${range("motionCardY","Stage position Y",-120,120,"px")}</div>
+            <div class="vc-group"><h3>3D engine</h3>\${range("threeDDepth","Orbital depth",60,150)}\${range("threeDRotation","3D rotation intensity",60,150)}</div>
+          </section>
           <div class="vc-actions"><button class="button button-quiet" type="button" data-visual-action="reset">Reset defaults</button><button class="button button-primary" type="button" data-visual-action="save">Save visual settings</button></div>
-          <p class="vc-note" role="status" aria-live="polite" id="vc-status">Adjust sliders to preview. Save to publish.</p>
+          <p class="vc-note" role="status" aria-live="polite" id="vc-status">Adjust sliders to preview. The live site beside you updates instantly. Save to publish.</p>
+        </div>
+        <section class="vc-live-site-panel" aria-label="Live portfolio preview">
+          <div class="vc-live-site-head"><div><span class="eyebrow">03 / LIVE SITE</span><h2>Live website preview</h2><p>Unsaved changes appear here only in your private Studio session.</p></div><a href="/" target="_blank" rel="noopener noreferrer">Open full site ↗</a></div>
+          <iframe class="vc-live-site-frame" id="vc-live-site-frame" src="/?studio-live-preview=1" title="Live MASSYNE website preview" loading="eager"></iframe>
         </section>
-      </div>`;
+      </div>;
     applyVisualPreview(v);
   }
   function applyVisualPreview(value) {
     const v = normalizeVisualControls(value);
     const root = document.documentElement;
     Object.entries(v).forEach(([key, number]) => root.style.setProperty("--vc-" + key.replace(/[A-Z]/g, m => "-" + m.toLowerCase()), number));
-    const stage = document.querySelector(".vc-preview-stage");
-    if (stage) {
-      stage.style.setProperty("--vc-preview-title-scale", v.heroTitleSize / 100);
-      stage.style.setProperty("--vc-preview-x", v.heroTitleX + "px");
-      stage.style.setProperty("--vc-preview-y", v.heroTitleY + "px");
-      stage.style.setProperty("--vc-preview-card-scale", v.workCardScale / 100);
-    }
+    const frame = document.getElementById("vc-live-site-frame");
+    if (frame && frame.contentWindow) frame.contentWindow.postMessage({ type: "MASSYNE_VISUAL_PREVIEW", values: v }, window.location.origin);
   }
   function handleVisualInput(event) {
     const input = event.target.closest("[data-visual-key]");
