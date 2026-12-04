@@ -51,6 +51,8 @@
 
   // Card per-instance physics state for spring-lerp hover tilt
   const cardState = new WeakMap();
+  // Freeze the hover hit-box at pointer entry; transformed bounds must not feed back into tilt math.
+  const hoverBounds = new WeakMap();
 
   function applyCardAspect(card) {
     const img = card.querySelector("img");
@@ -125,7 +127,7 @@
     // Smooth Pointer Hover Tracking
     card.addEventListener("pointermove", event => {
       if (mode !== "3d" || (drag && drag.moving)) return;
-      const rect = card.getBoundingClientRect();
+      const rect = hoverBounds.get(card) || card.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       const px = (event.clientX - rect.left) / rect.width - 0.5; // -0.5 to +0.5
       const py = (event.clientY - rect.top) / rect.height - 0.5; // -0.5 to +0.5
@@ -143,12 +145,14 @@
 
     card.addEventListener("pointerenter", event => {
       if (event.pointerType === "mouse") {
+        hoverBounds.set(card, card.getBoundingClientRect());
         card.classList.add("is-hovered");
         hovering = true;
       }
     });
 
     card.addEventListener("pointerleave", () => {
+      hoverBounds.delete(card);
       const state = cardState.get(card);
       if (state) {
         state.targetTiltX = 0;
