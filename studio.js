@@ -888,6 +888,8 @@
           <iframe class="vc-live-site-frame" id="vc-live-site-frame" src="/?studio-live-preview=1" title="Live MASSYNE website preview" loading="eager"></iframe>
         </section>
       </div>`;
+    const liveFrame = document.getElementById("vc-live-site-frame");
+    if (liveFrame) liveFrame.addEventListener("load", () => applyVisualPreview(v), { once: true });
     applyVisualPreview(v);
   }
   function applyVisualPreview(value) {
