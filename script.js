@@ -159,6 +159,10 @@
     const image = item?.querySelector("img");
     if (!image || !dialog || !previewImage) return;
     previewIndex = index;
+    const archivePreview = Boolean(item.closest("#archive .archive-grid"));
+    dialog.classList.toggle("archive-fullscreen", archivePreview);
+    if (archivePreview && closePreview) { closePreview.textContent = "×"; closePreview.setAttribute("aria-label", "Close artwork preview"); }
+    else if (closePreview) { closePreview.textContent = "Close ×"; closePreview.setAttribute("aria-label", "Close preview"); }
     previewImage.src = image.currentSrc || image.src;
     previewImage.alt = image.alt;
     if (previewLabel) previewLabel.textContent = image.alt + " — " + (index + 1) + " of " + previewItems.length;
@@ -197,6 +201,7 @@
     }
   });
   dialog?.addEventListener("close", () => {
+    dialog.classList.remove("archive-fullscreen");
     previewTrigger?.focus();
     previewItems = []; previewIndex = -1; previewTrigger = null;
   });
