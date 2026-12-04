@@ -26,9 +26,7 @@ function check(label, condition, detail) {
 
 /* Returns the body of the last `@media (...)` block whose condition matches. */
 function mediaBlock(css, condition) {
-  const escaped = condition.replace(/[.*+?^${}()|[\]\\]/g, "\\const start = css.lastIndexOf("@media " + condition);");
-  const matches = [...css.matchAll(new RegExp("@media\\s*" + escaped, "g"))];
-  const start = matches.length ? matches[matches.length - 1].index : -1;
+  const start = css.lastIndexOf("@media" + condition);
   if (start === -1) return "";
   const open = css.indexOf("{", start);
   if (open === -1) return "";
