@@ -5,7 +5,7 @@
   if (!content) return;
   const site = content.site || {};
   const visual = site.visualControls && typeof site.visualControls === "object" ? site.visualControls : {};
-  const visualDefaults = { heroTitleSize:100,heroTitleX:0,heroTitleY:0,heroTextSize:100,heroTextX:0,heroTextY:0,sectionTitleSize:100,sectionTitleX:0,sectionTitleY:0,workCardScale:100,archiveCardScale:100,motionCardScale:100,workCaptionSize:100,archiveCaptionSize:100,threeDDepth:100 };
+  const visualDefaults = { heroTitleSize:100,heroTitleX:0,heroTitleY:0,heroTextSize:100,heroTextX:0,heroTextY:0,sectionTitleSize:100,sectionTitleX:0,sectionTitleY:0,workCardScale:100,archiveCardScale:100,motionCardScale:100,workCardX:0,workCardY:0,archiveCardX:0,archiveCardY:0,motionCardX:0,motionCardY:0,workCaptionSize:100,archiveCaptionSize:100,threeDDepth:100,threeDRotation:100 };
   Object.entries(visualDefaults).forEach(([key, fallback]) => {
     const raw = Number(visual[key]);
     const min = key.endsWith("X") || key.endsWith("Y") ? -120 : 50;
