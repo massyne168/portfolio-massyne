@@ -12,7 +12,8 @@
     set(".hero-v2-description",{"font-size":"calc(1rem * "+s("heroTextSize")+")","translate":p("heroTextX")+" "+p("heroTextY")});
     set(".hero-kicker",{"font-size":"calc(1em * "+s("heroKickerSize")+")","translate":p("heroKickerX")+" "+p("heroKickerY")});
     set(".hero-v2-actions",{"font-size":"calc(1em * "+s("heroButtonsSize")+")","translate":p("heroButtonsX")+" "+p("heroButtonsY")});
-    set("#work .section-head h2, #archive .section-head h2, #motion .section-head h2",{"font-size":"calc(1em * "+s("sectionTitleSize")+")","translate":p("sectionTitleX")+" "+p("sectionTitleY")});
+    const sectionHeadingBase=window.innerWidth<=850?"clamp(2.65rem,11.5vw,4.4rem)":"clamp(2.7rem,5.9vw,6.6rem)";
+    set("#work .section-head h2, #archive .section-head h2, #motion .section-head h2",{"font-size":"calc("+sectionHeadingBase+" * "+s("sectionTitleSize")+")","translate":p("sectionTitleX")+" "+p("sectionTitleY")});
     set(".section .intro, .studio-services-header>p, .motion-projects-head>p",{"font-size":"calc(1em * "+s("sectionTextSize")+")","translate":p("sectionTextX")+" "+p("sectionTextY")});
     set(".eyebrow, .hero-meta, .hero-spec-label, .gallery-count, .archive-orbital-meta",{"font-size":"calc(1em * "+s("sectionEyebrowSize")+")"});
     set(".hero-v2-actions a, .gallery-toolbar button, .orbital-filter-bar button, .view-switch button, .archive-orbital-actions button, .filters button, .contact-glass-pill",{"font-size":"calc(1em * "+s("globalButtonsSize")+")"});
