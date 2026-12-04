@@ -1,52 +1,51 @@
-
-/* Public visual settings: presentation values only; no Studio controls are loaded here. */
+/* MASSYNE public visual settings — driven by private Studio controls only. */
 (() => {
+  "use strict";
   const root = document.documentElement;
-  const get = key => Number(getComputedStyle(root).getPropertyValue("--vc-" + key).trim()) || 100;
-  const px = key => get(key) + "px";
-  const percent = key => get(key) / 100;
-  const set = (selector, styles) => document.querySelectorAll(selector).forEach(node => Object.entries(styles).forEach(([key,value]) => node.style.setProperty(key,value)));
-  set("#main-hero-title",{ "font-size":"calc(clamp(3.5rem, 9vw, 8.5rem) * "+percent("hero-title-size")+")", "translate":px("hero-title-x")+" "+px("hero-title-y") });
-  set(".hero-v2-description",{ "font-size":"calc(1rem * "+percent("hero-text-size")+")", "translate":px("hero-text-x")+" "+px("hero-text-y") });
-  set("#top .section-head h2, #top .work-header .section-head h2",{ "font-size":"calc(1em * "+percent("section-title-size")+")", "translate":px("section-title-x")+" "+px("section-title-y") });
-  root.style.setProperty("--work-card-scale",String(percent("work-card-scale") * (Number(root.style.getPropertyValue("--work-card-scale")) || 1.3)));
-  root.style.setProperty("--archive-card-scale",String(1.3 * percent("archive-card-scale")));
-  root.style.setProperty("--motion-card-scale",String(percent("motion-card-scale")));
-  root.style.setProperty("--work-caption-scale",String(percent("work-caption-size")));
-  root.style.setProperty("--vc-hero-title-scale",String(percent("hero-title-size")));
-  root.style.setProperty("--vc-hero-text-scale",String(percent("hero-text-size")));
-  root.style.setProperty("--vc-section-title-scale",String(percent("section-title-size")));
-  root.style.setProperty("--archive-caption-scale",String(percent("archive-caption-size")));
-  root.style.setProperty("--visual-3d-depth",String(percent("three-d-depth")));
-  root.style.setProperty("--visual-3d-rotation",String(percent("three-d-rotation")));
-  root.style.setProperty("--vc-work-card-x",px("work-card-x"));
-  root.style.setProperty("--vc-work-card-y",px("work-card-y"));
-  root.style.setProperty("--vc-archive-card-x",px("archive-card-x"));
-  root.style.setProperty("--vc-archive-card-y",px("archive-card-y"));
-  root.style.setProperty("--vc-motion-card-x",px("motion-card-x"));
-  root.style.setProperty("--vc-motion-card-y",px("motion-card-y"));
-
-  window.addEventListener("message", event => {
-    if (event.origin !== window.location.origin || event.source !== window.parent) return;
-    if (event.data?.type !== "MASSYNE_VISUAL_PREVIEW" || !event.data.values || typeof event.data.values !== "object") return;
-    const values = event.data.values;
-    const num = (key, fallback, min, max) => { const n = Number(values[key]); return Number.isFinite(n) ? Math.min(max, Math.max(min,n)) : fallback; };
-    const px = key => num(key,0,-120,120) + "px";
-    const scale = key => num(key,100,50,180) / 100;
-    const set = (selector, styles) => document.querySelectorAll(selector).forEach(node => Object.entries(styles).forEach(([property,value]) => node.style.setProperty(property,value)));
-    set("#main-hero-title",{"font-size":"calc(clamp(3.5rem, 9vw, 8.5rem) * "+scale("heroTitleSize")+")","translate":px("heroTitleX")+" "+px("heroTitleY")});
-    set(".hero-v2-description",{"font-size":"calc(1rem * "+scale("heroTextSize")+")","translate":px("heroTextX")+" "+px("heroTextY")});
-    set("#top .section-head h2, #top .work-header .section-head h2",{"font-size":"calc(1em * "+scale("sectionTitleSize")+")","translate":px("sectionTitleX")+" "+px("sectionTitleY")});
-    const root=document.documentElement;
-    root.style.setProperty("--work-card-scale",String(scale("workCardScale")*1.3));
-    root.style.setProperty("--archive-card-scale",String(1.3 * scale("archiveCardScale")));
-    root.style.setProperty("--motion-card-scale",String(scale("motionCardScale")));
-    root.style.setProperty("--work-caption-scale",String(scale("workCaptionSize")));
-    root.style.setProperty("--archive-caption-scale",String(scale("archiveCaptionSize")));
-    root.style.setProperty("--visual-3d-depth",String(scale("threeDDepth")));
-    root.style.setProperty("--visual-3d-rotation",String(scale("threeDRotation")));
-    root.style.setProperty("--vc-work-card-x",px("workCardX"));root.style.setProperty("--vc-work-card-y",px("workCardY"));
-    root.style.setProperty("--vc-archive-card-x",px("archiveCardX"));root.style.setProperty("--vc-archive-card-y",px("archiveCardY"));
-    root.style.setProperty("--vc-motion-card-x",px("motionCardX"));root.style.setProperty("--vc-motion-card-y",px("motionCardY"));
+  const read = (v,k,f=100) => { const n=Number(v[k]); return Number.isFinite(n)?n:f; };
+  const scale = (v,k) => read(v,k)/100;
+  const px = (v,k) => read(v,k,0)+"px";
+  const set = (selector,styles) => document.querySelectorAll(selector).forEach(node => Object.entries(styles).forEach(([key,value])=>node.style.setProperty(key,value)));
+  function apply(v) {
+    const s=k=>scale(v,k), p=k=>px(v,k);
+    set("#main-hero-title",{"font-size":"calc(clamp(3.5rem, 9vw, 8.5rem) * "+s("heroTitleSize")+")","translate":p("heroTitleX")+" "+p("heroTitleY")});
+    set(".hero-v2-description",{"font-size":"calc(1rem * "+s("heroTextSize")+")","translate":p("heroTextX")+" "+p("heroTextY")});
+    set(".hero-kicker",{"font-size":"calc(1em * "+s("heroKickerSize")+")","translate":p("heroKickerX")+" "+p("heroKickerY")});
+    set(".hero-v2-actions",{"font-size":"calc(1em * "+s("heroButtonsSize")+")","translate":p("heroButtonsX")+" "+p("heroButtonsY")});
+    set("#work .section-head h2, #archive .section-head h2, #motion .section-head h2",{"font-size":"calc(1em * "+s("sectionTitleSize")+")","translate":p("sectionTitleX")+" "+p("sectionTitleY")});
+    set(".section .intro, .studio-services-header>p, .motion-projects-head>p",{"font-size":"calc(1em * "+s("sectionTextSize")+")","translate":p("sectionTextX")+" "+p("sectionTextY")});
+    set(".eyebrow, .hero-meta, .hero-spec-label, .gallery-count, .archive-orbital-meta",{"font-size":"calc(1em * "+s("sectionEyebrowSize")+")"});
+    set(".hero-v2-actions a, .gallery-toolbar button, .orbital-filter-bar button, .view-switch button, .archive-orbital-actions button, .filters button, .contact-glass-pill",{"font-size":"calc(1em * "+s("globalButtonsSize")+")"});
+    root.style.setProperty("--work-card-scale",String(s("workCardScale")*1.3));
+    root.style.setProperty("--archive-card-scale",String(1.3*s("archiveCardScale")));
+    root.style.setProperty("--motion-card-scale",String(s("motionCardScale")));
+    root.style.setProperty("--work-caption-scale",String(s("workCaptionSize")));
+    root.style.setProperty("--archive-caption-scale",String(s("archiveCaptionSize")));
+    set("#work .curated-stage",{"translate":p("workStageX")+" "+p("workStageY")});
+    set("#work .project-grid>.project",{"translate":p("workCardX")+" "+p("workCardY")});
+    set("#archive .archive-grid",{"translate":p("archiveCardX")+" "+p("archiveCardY")});
+    set("#archive .archive-orbital-controls, #archive .archive-orbital-scrubber, #archive .section-head .filters",{"font-size":"calc(1em * "+s("archiveControlsSize")+")","translate":p("archiveControlsX")+" "+p("archiveControlsY")});
+    set("#motion .motion-projects-head, #motion .motion-project-meta",{"font-size":"calc(1em * "+s("motionTextSize")+")","translate":p("motionTextX")+" "+p("motionTextY")});
+    set("#motion .motion-project-grid",{"translate":p("motionCardX")+" "+p("motionCardY")});
+    set("#motion .motion-project-card",{"font-size":"calc(1em * "+s("motionButtonsSize")+")","translate":p("motionButtonsX")+" "+p("motionButtonsY")});
+    set("#services .studio-services-header h2, #services .service-item h3",{"font-size":"calc(1em * "+s("servicesTitleSize")+")"});
+    set("#services .studio-services-header>p, #services .service-item p, #services .service-index",{"font-size":"calc(1em * "+s("servicesTextSize")+")"});
+    set("#services .studio-services-inner",{"translate":p("servicesX")+" "+p("servicesY")});
+    set("#services .service-item>a",{"font-size":"calc(1em * "+s("servicesButtonsSize")+")"});
+    set("#contact #contact-hub-title",{"font-size":"calc(1em * "+s("contactTitleSize")+")"});
+    set("#contact .contact-hub, #contact .contact-brief-wrap",{"font-size":"calc(1em * "+s("contactTextSize")+")"});
+    set("#contact .contact-glass-shell",{"translate":p("contactX")+" "+p("contactY")});
+    set("#contact .contact-hub-actions, #contact #copy-direct-email",{"font-size":"calc(1em * "+s("contactButtonsSize")+")"});
+    root.style.setProperty("--visual-3d-depth",String(s("threeDDepth")));
+    root.style.setProperty("--visual-3d-rotation",String(s("threeDRotation")));
+  }
+  const keys="heroTitleSize heroTitleX heroTitleY heroTextSize heroTextX heroTextY sectionTitleSize sectionTitleX sectionTitleY workCardScale archiveCardScale motionCardScale workCardX workCardY archiveCardX archiveCardY motionCardX motionCardY workCaptionSize archiveCaptionSize heroKickerSize heroKickerX heroKickerY heroButtonsSize heroButtonsX heroButtonsY sectionTextSize sectionTextX sectionTextY sectionEyebrowSize workStageX workStageY archiveControlsSize archiveControlsX archiveControlsY motionTextSize motionTextX motionTextY motionButtonsSize motionButtonsX motionButtonsY servicesTitleSize servicesTextSize servicesX servicesY servicesButtonsSize contactTitleSize contactTextSize contactButtonsSize contactX contactY globalButtonsSize threeDDepth threeDRotation".split(" ");
+  const initial={};
+  keys.forEach(k=>{const n=Number(getComputedStyle(root).getPropertyValue("--vc-"+k.replace(/[A-Z]/g,m=>"-"+m.toLowerCase())).trim());initial[k]=Number.isFinite(n)&&n!==0?n:100;});
+  apply(initial);
+  window.addEventListener("message",event=>{
+    if(event.origin!==window.location.origin||event.source!==window.parent)return;
+    if(event.data?.type!=="MASSYNE_VISUAL_PREVIEW"||!event.data.values||typeof event.data.values!=="object")return;
+    apply(event.data.values);
   });
 })();
