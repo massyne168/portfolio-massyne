@@ -44,7 +44,7 @@
     if(img){img.decoding="async";if(card===all[0])preloadCard(card);}
     const ratio=()=>{if(img?.naturalWidth&&img?.naturalHeight){card.style.setProperty("--item-aspect",img.naturalWidth+" / "+img.naturalHeight);card.style.setProperty("--item-ratio",(img.naturalWidth/img.naturalHeight).toFixed(4))}};
     if(img?.complete)ratio();else img?.addEventListener("load",ratio,{once:true});
-    if(!card.querySelector(".orbital-reticles")){const r=document.createElement("span");r.className="orbital-reticles";r.setAttribute("aria-hidden","true");r.innerHTML="<i></i><i></i><i></i><i></i>";card.append(r)}
+    if(!card.querySelector(".orbital-reticles")){const r=document.createElement("span");r.className="orbital-reticles";r.setAttribute("aria-hidden","true");r.innerHTML="<span class=\"reticle reticle-tl\"></span><span class=\"reticle reticle-tr\"></span><span class=\"reticle reticle-bl\"></span><span class=\"reticle reticle-br\"></span>";card.append(r)}
     if(!card.querySelector(".orbital-floor-reflection")){const r=document.createElement("span");r.className="orbital-floor-reflection";r.setAttribute("aria-hidden","true");card.append(r)}
     if(!card.querySelector(".orbital-card-sheen")){const r=document.createElement("span");r.className="orbital-card-sheen";r.setAttribute("aria-hidden","true");card.append(r)}
     states.set(card,{tiltX:0,tiltY:0,liftZ:0,targetTiltX:0,targetTiltY:0,targetLiftZ:0});
