@@ -847,6 +847,16 @@
     workCardScale: 100, archiveCardScale: 100, motionCardScale: 100,
     workCardX: 0, workCardY: 0, archiveCardX: 0, archiveCardY: 0, motionCardX: 0, motionCardY: 0,
     workCaptionSize: 100, archiveCaptionSize: 100,
+    heroKickerSize: 100, heroKickerX: 0, heroKickerY: 0,
+    heroButtonsSize: 100, heroButtonsX: 0, heroButtonsY: 0,
+    sectionTextSize: 100, sectionTextX: 0, sectionTextY: 0, sectionEyebrowSize: 100,
+    workStageX: 0, workStageY: 0,
+    archiveControlsSize: 100, archiveControlsX: 0, archiveControlsY: 0,
+    motionTextSize: 100, motionTextX: 0, motionTextY: 0,
+    motionButtonsSize: 100, motionButtonsX: 0, motionButtonsY: 0,
+    servicesTitleSize: 100, servicesTextSize: 100, servicesX: 0, servicesY: 0, servicesButtonsSize: 100,
+    contactTitleSize: 100, contactTextSize: 100, contactButtonsSize: 100, contactX: 0, contactY: 0,
+    globalButtonsSize: 100,
     threeDDepth: 100, threeDRotation: 100
   });
   function normalizeVisualControls(value) {
@@ -873,11 +883,15 @@
             <div class="vc-group"><h3>Hero title</h3>${range("heroTitleSize","Font size",70,150)}${range("heroTitleX","Position X",-120,120,"px")}${range("heroTitleY","Position Y",-120,120,"px")}</div>
             <div class="vc-group"><h3>Hero description</h3>${range("heroTextSize","Font size",70,150)}${range("heroTextX","Position X",-120,120,"px")}${range("heroTextY","Position Y",-120,120,"px")}</div>
             <div class="vc-group"><h3>Section titles</h3>${range("sectionTitleSize","Font size",70,150)}${range("sectionTitleX","Position X",-120,120,"px")}${range("sectionTitleY","Position Y",-120,120,"px")}</div>
+            <div class="vc-group"><h3>Hero details & buttons</h3>${range("heroKickerSize","Kicker size",70,150)}${range("heroKickerX","Kicker position X",-120,120,"px")}${range("heroKickerY","Kicker position Y",-120,120,"px")}${range("heroButtonsSize","Hero buttons size",70,150)}${range("heroButtonsX","Buttons position X",-120,120,"px")}${range("heroButtonsY","Buttons position Y",-120,120,"px")}</div>
+            <div class="vc-group"><h3>Global section text</h3>${range("sectionTextSize","Body text size",70,150)}${range("sectionTextX","Text position X",-120,120,"px")}${range("sectionTextY","Text position Y",-120,120,"px")}${range("sectionEyebrowSize","Eyebrow / labels size",70,150)}${range("globalButtonsSize","Global buttons size",70,150)}</div>
           </section>
           <section class="form-panel vc-panel"><div class="vc-panel-head"><span class="eyebrow">02 / ARTWORK</span><h2>Design scale</h2><p>Control the size of visual work cards across the site.</p></div>
-            <div class="vc-group"><h3>Curated Works / WORK</h3>${range("workCardScale","Design size",70,150)}${range("workCardX","Stage position X",-120,120,"px")}${range("workCardY","Stage position Y",-120,120,"px")}${range("workCaptionSize","Title & caption size",70,150)}</div>
-            <div class="vc-group"><h3>Archive</h3>${range("archiveCardScale","Design size",70,150)}${range("archiveCardX","Stage position X",-120,120,"px")}${range("archiveCardY","Stage position Y",-120,120,"px")}${range("archiveCaptionSize","Title & caption size",70,150)}</div>
-            <div class="vc-group"><h3>Motion</h3>${range("motionCardScale","Card scale",70,150)}${range("motionCardX","Stage position X",-120,120,"px")}${range("motionCardY","Stage position Y",-120,120,"px")}</div>
+            <div class="vc-group"><h3>Curated Works / WORK</h3>${range("workCardScale","Design size",70,150)}${range("workCardX","Card position X",-120,120,"px")}${range("workCardY","Card position Y",-120,120,"px")}${range("workStageX","Whole stage position X",-120,120,"px")}${range("workStageY","Whole stage position Y",-120,120,"px")}${range("workCaptionSize","Title & caption size",70,150)}</div>
+            <div class="vc-group"><h3>Archive</h3>${range("archiveCardScale","Design size",70,150)}${range("archiveCardX","Cards position X",-120,120,"px")}${range("archiveCardY","Cards position Y",-120,120,"px")}${range("archiveCaptionSize","Title & caption size",70,150)}${range("archiveControlsSize","Filters & controls size",70,150)}${range("archiveControlsX","Controls position X",-120,120,"px")}${range("archiveControlsY","Controls position Y",-120,120,"px")}</div>
+            <div class="vc-group"><h3>Motion</h3>${range("motionCardScale","Design size",70,150)}${range("motionCardX","Cards position X",-120,120,"px")}${range("motionCardY","Cards position Y",-120,120,"px")}${range("motionTextSize","Titles & text size",70,150)}${range("motionTextX","Text position X",-120,120,"px")}${range("motionTextY","Text position Y",-120,120,"px")}${range("motionButtonsSize","Motion buttons size",70,150)}${range("motionButtonsX","Buttons position X",-120,120,"px")}${range("motionButtonsY","Buttons position Y",-120,120,"px")}</div>
+            <div class="vc-group"><h3>Services</h3>${range("servicesTitleSize","Service titles size",70,150)}${range("servicesTextSize","Service descriptions size",70,150)}${range("servicesX","Services position X",-120,120,"px")}${range("servicesY","Services position Y",-120,120,"px")}${range("servicesButtonsSize","Service links size",70,150)}</div>
+            <div class="vc-group"><h3>Contact</h3>${range("contactTitleSize","Contact title size",70,150)}${range("contactTextSize","Contact text & email size",70,150)}${range("contactButtonsSize","Contact buttons size",70,150)}${range("contactX","Contact position X",-120,120,"px")}${range("contactY","Contact position Y",-120,120,"px")}</div>
             <div class="vc-group"><h3>3D engine</h3>${range("threeDDepth","Orbital depth",60,150)}${range("threeDRotation","3D rotation intensity",60,150)}</div>
           </section>
           <div class="vc-actions"><button class="button button-quiet" type="button" data-visual-action="reset">Reset defaults</button><button class="button button-primary" type="button" data-visual-action="save">Save visual settings</button></div>
