@@ -18,7 +18,7 @@
 
   const controls=document.createElement("div");
   controls.className="carousel-controls archive-carousel-controls";
-  controls.innerHTML='<div class="carousel-control-meta"><span class="carousel-kicker">THE ARCHIVE</span><strong class="carousel-current-name"></strong></div><div class="carousel-control-actions"><span class="carousel-position" role="status" aria-live="polite"></span><button type="button" class="carousel-prev" aria-label="Previous artwork">←</button><button type="button" class="carousel-next" aria-label="Next artwork">→</button><button type="button" class="carousel-autoplay" aria-label="Pause automatic orbital transitions">Pause</button></div>';
+  controls.innerHTML='<div class="carousel-control-meta"><span class="carousel-kicker">CURATED WORKS</span><strong class="carousel-current-name"></strong></div><div class="carousel-control-actions"><span class="carousel-position" role="status" aria-live="polite"></span><button type="button" class="carousel-prev" aria-label="Previous artwork">←</button><button type="button" class="carousel-next" aria-label="Next artwork">→</button><button type="button" class="carousel-autoplay" aria-label="Pause automatic orbital transitions">Pause</button></div>';
   const scrubber=document.createElement("div");
   scrubber.className="orbital-scrubber";
   scrubber.setAttribute("role","slider");
