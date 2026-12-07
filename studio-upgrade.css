@@ -31,7 +31,7 @@
 @keyframes premium-project-enter{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
 
 /* SERVICES — focused offerings, not oversized generic cards */
-.studio-services{position:relative;isolation:isolate;padding:clamp(84px,11vw,155px) clamp(20px,4.3vw,72px);border-top:1px solid var(--line);background:#0b0b0f}
+.studio-services{position:relative;isolation:isolate;padding:clamp(84px,11vw,155px) clamp(20px,4.3vw,72px);border-top:1px solid var(--line);background:transparent}
 .studio-services-inner{max-width:1510px;margin:0 auto}
 .studio-services-header{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(25px,5vw,85px);align-items:end;margin-bottom:clamp(40px,6vw,78px)}
 .studio-services .eyebrow{color:var(--site-accent, var(--site-accent, #990011))}
