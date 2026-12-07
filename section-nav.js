@@ -373,7 +373,6 @@
   }
 
   function refreshDockScale() {
-    dockGeometryDirty = true;
     if (!railDockQuery.matches || reducedMotion.matches || document.hidden) {
       clearDockScale();
       return;
