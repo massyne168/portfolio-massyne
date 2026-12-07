@@ -203,3 +203,48 @@ html[data-theme] #home-panel .word-carousel-mark {
 @media (prefers-reduced-motion: reduce) {
   html[data-theme] #home-panel .word-carousel-track { transform: none !important; }
 }
+
+
+/* Inline animated red word inside the HOME headline — no separate row below. */
+html[data-theme] #home-panel .hero-v2-title .word-carousel-inline {
+  display: inline-flex !important;
+  vertical-align: -0.055em !important;
+  width: auto !important;
+  min-height: 0 !important;
+  height: 1.08em !important;
+  margin: 0 .015em 0 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  overflow: hidden !important;
+  color: #a50925 !important;
+  font-family: 'DM Serif Display', Georgia, serif !important;
+  font-size: .91em !important;
+  font-style: italic !important;
+  font-weight: 500 !important;
+  line-height: 1.08 !important;
+  letter-spacing: -.045em !important;
+  white-space: nowrap !important;
+}
+html[data-theme] #home-panel .hero-v2-title .word-carousel-inline .word-carousel-window {
+  height: 1.08em !important;
+  overflow: hidden !important;
+  min-width: 0 !important;
+  color: #a50925 !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+html[data-theme] #home-panel .hero-v2-title .word-carousel-inline .word-carousel-track {
+  color: #a50925 !important;
+  will-change: transform;
+}
+html[data-theme] #home-panel .hero-v2-title .word-carousel-inline .word-carousel-track > span {
+  height: 1.08em !important;
+  line-height: 1.08em !important;
+  flex: 0 0 1.08em !important;
+  color: #a50925 !important;
+}
+@media (max-width: 850px) {
+  html[data-theme] #home-panel .hero-v2-title .word-carousel-inline {
+    font-size: .88em !important;
+  }
+}
