@@ -707,10 +707,8 @@ html[data-theme] section#home-panel.hero-clean-split .hero-clean-right figcaptio
       <h1 id="main-hero-title" class="hero-v2-title">Shaping <em>cinematic</em> visuals, bold identities &amp; motion.</h1>
       <p class="hero-v2-subtitle">Graphic design, visual identity &amp; motion with a distinct point of view.</p>
       <p class="hero-v2-description">Independent visual designer based in Morocco, working worldwide. I craft dark-editorial poster worlds, streetwear &amp; brand identities, and rhythmic motion studies.</p>
-      <div class="word-carousel-loader" data-word-carousel role="img" aria-label="MASSYNE — Visuals, Ideas, Experiences">
-        <span class="word-carousel-static">MASSYNE</span>
-        <span class="word-carousel-window" aria-hidden="true"><span class="word-carousel-track"><span>Visuals</span><span>Ideas</span><span>Experiences</span><span>Visuals</span></span></span>
-        <span class="word-carousel-mark" aria-hidden="true"></span>
+      <div class="word-carousel-loader" data-word-carousel role="img" aria-label="MASSYNE, Visuals, Ideas, Experiences">
+        <span class="word-carousel-window" aria-hidden="true"><span class="word-carousel-track"><span>MASSYNE</span><span>Visuals</span><span>Ideas</span><span>Experiences</span><span>MASSYNE</span></span></span>
       </div>
       <div class="hero-tools" aria-label="Design tools">
         <span class="hero-tools-label">TOOLS I USE</span>
@@ -1320,18 +1318,19 @@ html[data-theme] section#home-panel.hero-clean-split .hero-clean-right figcaptio
       if (!loader || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const track = loader.querySelector('.word-carousel-track');
       if (!track) return;
-      const rows = track.children;
+      const rows = Array.from(track.children);
       let index = 0;
       const cycle = 4000;
       const hold = cycle * 0.40;
       const move = 520;
-      const tick = () => {
+      const step = () => {
+        const rowHeight = rows[0].getBoundingClientRect().height;
         index += 1;
         track.style.transition = 'transform 520ms cubic-bezier(.18, 1.22, .32, 1)';
-        track.style.transform = 'translate3d(0, -102%, 0)';
+        track.style.transform = 'translate3d(0, ' + (-index * rowHeight * 1.02) + 'px, 0)';
         window.setTimeout(() => {
           track.style.transition = 'transform 90ms ease-out';
-          track.style.transform = 'translate3d(0, -100%, 0)';
+          track.style.transform = 'translate3d(0, ' + (-index * rowHeight) + 'px, 0)';
           window.setTimeout(() => {
             if (index === rows.length - 1) {
               track.style.transition = 'none';
@@ -1341,12 +1340,10 @@ html[data-theme] section#home-panel.hero-clean-split .hero-clean-right figcaptio
           }, 95);
         }, move);
       };
-      const schedule = (delay) => {
-        window.setTimeout(() => {
-          tick();
-          schedule(cycle);
-        }, delay);
-      };
+      const schedule = (delay) => window.setTimeout(() => {
+        step();
+        schedule(cycle);
+      }, delay);
       schedule(hold);
     })();
   </script>
