@@ -218,7 +218,7 @@ html[data-theme] #home-panel .hero-v2-title .word-carousel-inline {
   overflow: hidden !important;
   color: #a50925 !important;
   font-family: 'DM Serif Display', Georgia, serif !important;
-  font-size: .91em !important;
+  font-size: 1em !important;
   font-style: italic !important;
   font-weight: 500 !important;
   line-height: 1.08 !important;
@@ -242,9 +242,4 @@ html[data-theme] #home-panel .hero-v2-title .word-carousel-inline .word-carousel
   line-height: 1.08em !important;
   flex: 0 0 1.08em !important;
   color: #a50925 !important;
-}
-@media (max-width: 850px) {
-  html[data-theme] #home-panel .hero-v2-title .word-carousel-inline {
-    font-size: .88em !important;
-  }
 }
