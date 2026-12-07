@@ -124,7 +124,14 @@
     if (footer) footer.hidden = false;
   }
 
-  window.addEventListener("scroll", syncMobileActivePanel, { passive: true });
+  let mobileActiveFrame = 0;
+  window.addEventListener("scroll", () => {
+    if (mobileActiveFrame) return;
+    mobileActiveFrame = window.requestAnimationFrame(() => {
+      mobileActiveFrame = 0;
+      syncMobileActivePanel();
+    });
+  }, { passive: true });
 
   function refreshSectionWidgets(panel) {
     requestAnimationFrame(() => {
@@ -239,16 +246,38 @@
   let dockAnimationFrame = 0;
   let dockPreviousFrameTime = 0;
   const dockMotion = railButtons.map(() => ({ scale: 1, shift: 0 }));
+  let dockGeometryDirty = true;
+  let dockGeometry = [];
+  let dockMenuOrigin = 0;
+  let dockHorizontal = false;
+  const dockLastStyles = railButtons.map(() => ({ scale: "", x: "", y: "", z: "" }));
+
+  function measureDockGeometry() {
+    dockHorizontal = dockUsesHorizontalAxis();
+    const menuRect = menu.getBoundingClientRect();
+    dockMenuOrigin = dockHorizontal
+      ? menuRect.left + menu.clientLeft
+      : menuRect.top + menu.clientTop;
+    dockGeometry = railButtons.map(button => ({
+      center: dockMenuOrigin + (dockHorizontal
+        ? button.offsetLeft + button.offsetWidth / 2
+        : button.offsetTop + button.offsetHeight / 2),
+      size: dockHorizontal ? button.offsetWidth : button.offsetHeight
+    }));
+    dockGeometryDirty = false;
+  }
 
   function clearDockScale() {
     if (dockAnimationFrame) window.cancelAnimationFrame(dockAnimationFrame);
     dockAnimationFrame = 0;
     dockPreviousFrameTime = 0;
-    railButtons.forEach(button => {
-      button.style.setProperty("--rail-scale", "1");
-      button.style.setProperty("--dock-shift-x", "0px");
-      button.style.setProperty("--dock-shift-y", "0px");
-      button.style.removeProperty("z-index");
+    railButtons.forEach((button, index) => {
+      const last = dockLastStyles[index];
+      if (last.scale !== "1") button.style.setProperty("--rail-scale", "1");
+      if (last.x !== "0px") button.style.setProperty("--dock-shift-x", "0px");
+      if (last.y !== "0px") button.style.setProperty("--dock-shift-y", "0px");
+      if (last.z !== "") button.style.removeProperty("z-index");
+      last.scale = "1"; last.x = "0px"; last.y = "0px"; last.z = "";
     });
     dockMotion.forEach(motion => {
       motion.scale = 1;
@@ -261,14 +290,11 @@
   }
 
   function getDockMagnificationTargets() {
-    const horizontal = dockUsesHorizontalAxis();
+    if (dockGeometryDirty) measureDockGeometry();
+    const horizontal = dockHorizontal;
     const radius = dockPreset.hoverRange;
     const scaleRange = dockPreset.magnification;
-    const menuRect = menu.getBoundingClientRect();
-    const menuOrigin = horizontal ? menuRect.left + menu.clientLeft : menuRect.top + menu.clientTop;
-    const centers = railButtons.map(button => menuOrigin + (horizontal
-      ? button.offsetLeft + button.offsetWidth / 2
-      : button.offsetTop + button.offsetHeight / 2));
+    const centers = dockGeometry.map(item => item.center);
     const pointerCoordinate = dockPointerInside && dockPointer
       ? (horizontal ? dockPointer.x : dockPointer.y)
       : centers[railButtons.indexOf(focusedRailButton)];
@@ -281,7 +307,7 @@
       const distance = Math.abs(pointerCoordinate - centers[index]);
       const influence = distance >= radius ? 0 : (1 + Math.cos((distance / radius) * Math.PI)) / 2;
       const scale = 1 + scaleRange * influence;
-      const size = horizontal ? button.offsetWidth : button.offsetHeight;
+      const size = dockGeometry[index].size;
       return { scale, growth: size * (scale - 1) / 2, influence };
     });
 
@@ -310,6 +336,9 @@
     }));
   }
 
+  function horizontalDockShift(value) { return dockHorizontal ? value : 0; }
+  function verticalDockShift(value) { return dockHorizontal ? 0 : value; }
+
   function animateDockScale(time) {
     dockAnimationFrame = 0;
     const delta = dockPreviousFrameTime ? Math.min(50, time - dockPreviousFrameTime) : 16;
@@ -328,10 +357,15 @@
       if (Math.abs(target.shift - current.shift) < 0.03) current.shift = target.shift;
       if (current.scale !== target.scale || current.shift !== target.shift) stillMoving = true;
 
-      button.style.setProperty("--rail-scale", current.scale.toFixed(4));
-      button.style.setProperty("--dock-shift-x", `${(dockUsesHorizontalAxis() ? current.shift : 0).toFixed(2)}px`);
-      button.style.setProperty("--dock-shift-y", `${(dockUsesHorizontalAxis() ? 0 : current.shift).toFixed(2)}px`);
-      button.style.zIndex = String(1 + Math.round(target.influence * 12));
+      const scaleValue = current.scale.toFixed(3);
+      const xValue = `${(horizontalDockShift(current.shift)).toFixed(1)}px`;
+      const yValue = `${(verticalDockShift(current.shift)).toFixed(1)}px`;
+      const zValue = String(1 + Math.round(target.influence * 12));
+      const last = dockLastStyles[index];
+      if (last.scale !== scaleValue) { button.style.setProperty("--rail-scale", scaleValue); last.scale = scaleValue; }
+      if (last.x !== xValue) { button.style.setProperty("--dock-shift-x", xValue); last.x = xValue; }
+      if (last.y !== yValue) { button.style.setProperty("--dock-shift-y", yValue); last.y = yValue; }
+      if (last.z !== zValue) { button.style.zIndex = zValue; last.z = zValue; }
     });
 
     if (stillMoving) dockAnimationFrame = window.requestAnimationFrame(animateDockScale);
@@ -339,6 +373,7 @@
   }
 
   function refreshDockScale() {
+    dockGeometryDirty = true;
     if (!railDockQuery.matches || reducedMotion.matches || document.hidden) {
       clearDockScale();
       return;
@@ -370,7 +405,10 @@
       refreshDockScale();
     });
   });
-  window.addEventListener("resize", refreshDockScale, { passive: true });
+  window.addEventListener("resize", () => {
+    dockGeometryDirty = true;
+    refreshDockScale();
+  }, { passive: true });
 
   function applyDockPreset() {
     sectionRail.dataset.dockPosition = dockPreset.position;
