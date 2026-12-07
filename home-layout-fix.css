@@ -94,3 +94,48 @@
     translate: none !important;
   }
 }
+
+/* HOME tool badges — refined branded monograms, separate from Glass System. */
+html[data-theme] #home-panel .hero-tools-list li {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  min-height: 42px !important;
+  padding: 6px 12px 6px 7px !important;
+  border: 1px solid rgba(245,235,208,.16) !important;
+  border-radius: 7px !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(10,10,13,.82)) !important;
+  box-shadow: 0 4px 14px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.07) !important;
+  color: #e9e2df !important;
+  font: 500 .66rem/1.2 var(--mono) !important;
+  letter-spacing: .015em !important;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease !important;
+}
+html[data-theme] #home-panel .hero-tools-list li:hover {
+  transform: translateY(-2px) !important;
+  border-color: rgba(245,235,208,.34) !important;
+  box-shadow: 0 7px 20px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.1) !important;
+}
+html[data-theme] #home-panel .tool-app-icon {
+  width: 27px !important;
+  height: 27px !important;
+  flex: 0 0 27px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 6px !important;
+  border: 1px solid rgba(255,255,255,.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 2px 7px rgba(0,0,0,.24) !important;
+  font: 800 12px/1 Arial,sans-serif !important;
+  letter-spacing: -.07em !important;
+}
+html[data-theme] #home-panel .tool-ps { background: linear-gradient(145deg,#153b60,#071a2c) !important; color:#48b8ff !important; border-color:rgba(72,184,255,.48) !important; }
+html[data-theme] #home-panel .tool-ai { background: linear-gradient(145deg,#63300b,#2a1205) !important; color:#ffad45 !important; border-color:rgba(255,157,54,.48) !important; }
+html[data-theme] #home-panel .tool-ae { background: linear-gradient(145deg,#392c76,#171033) !important; color:#c6b7ff !important; border-color:rgba(177,151,255,.48) !important; }
+html[data-theme] #home-panel .tool-pr { background: linear-gradient(145deg,#4a286e,#1b1030) !important; color:#e0b7ff !important; border-color:rgba(208,165,255,.48) !important; }
+html[data-theme] #home-panel .tool-bl { background: linear-gradient(145deg,#31517a,#172437) !important; color:#8fc8ff !important; border-color:rgba(115,177,238,.48) !important; }
+html[data-theme] #home-panel .tool-fig { background: linear-gradient(145deg,#3d3448,#1c1822) !important; color:#f1c6e8 !important; border-color:rgba(225,171,213,.48) !important; }
+html[data-theme] #home-panel .tool-app-icon svg { width:19px !important; height:19px !important; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] #home-panel .hero-tools-list li { transition:none !important; }
+}
