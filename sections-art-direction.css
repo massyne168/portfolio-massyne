@@ -499,9 +499,10 @@ body.section-view-ready #top > #archive {
 body.section-view-ready #top > #services {
   padding: clamp(32px, 4.3vw, 58px) clamp(20px, 4.3vw, 72px) 34px;
   border-top: 1px solid var(--line);
-  background:
-    radial-gradient(ellipse at 86% 20%, color-mix(in srgb, var(--red-bright) 19%, transparent), transparent 43%),
-    var(--ink-soft) !important;
+  /* Reveal the shared Studio-managed site background; no Services-only layer. */
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
   color: var(--paper) !important;
 }
 #services .studio-services-inner { max-width: 1500px; }
