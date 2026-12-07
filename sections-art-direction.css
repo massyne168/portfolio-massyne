@@ -213,7 +213,7 @@ body.section-view-ready #top > #process {
 #process .comparison {
   width: 100%;
   max-width: none;
-  aspect-ratio: 2.05 / 1;
+  aspect-ratio: 1.65 / 1;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 20px;
@@ -221,7 +221,7 @@ body.section-view-ready #top > #process {
   box-shadow: 0 22px 60px color-mix(in srgb, var(--ink) 22%, transparent);
 }
 #process .comparison-art { background: var(--ink-soft); }
-#process .comparison-art img { width: 68%; height: 68%; }
+#process .comparison-art img { width: 78%; height: 78%; }
 #process .comparison-label { border: 1px solid color-mix(in srgb, var(--paper) 20%, transparent); }
 #process .comparison-hint { margin-top: 12px; color: var(--muted); }
 #process .signature-play {
