@@ -489,3 +489,61 @@ section,
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
+
+/* ===== MASSYNE GLOBAL LIQUID GLASS SYSTEM =====
+   One Studio-managed background across the public site.
+   Surface elements keep a restrained glass layer; media canvases remain untouched. */
+html[data-theme] body #top,
+html[data-theme] body #top > :is(section, article, .section, .hero, .ticker, .section-flow),
+html[data-theme] body #top > section[id],
+html[data-theme] body #top > article > section,
+html[data-theme] body > main,
+html[data-theme] body > main > :is(section, article, div),
+html[data-theme] body > footer,
+html[data-theme] body :is(#home-panel, #work, #process, #identity, #motion, #archive, #services, #contact, .identity, .motion, .archive, .about, .contact, .ticker, .section-flow) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Shared clear-glass treatment for interface surfaces, not image/video canvases. */
+html[data-theme] body :is(
+  .project-grid[data-view="grid"] > .project,
+  #work .discover-search,
+  #work .discover-categories button,
+  #work .discover-reset,
+  #work .view-switch button,
+  #process .comparison,
+  #identity .gb-teaser-logo,
+  #identity .gb-discover,
+  #motion .studio-showreel:not(:fullscreen) .showreel-side,
+  #motion .showreel-controls button,
+  #archive .archive-grid > *,
+  #archive .filters button,
+  #services .service-item,
+  #services .package-card,
+  #services .package-cta,
+  #contact .contact-glass-shell,
+  #contact .contact-brief-badge,
+  .project-brief,
+  .gurzil,
+  .tool-stack .tool-item,
+  .about-actions > *,
+  .discover-context,
+  .contact-links a,
+  .site-header,
+  .mobile-bottom-nav
+) {
+  background-color: rgba(255, 255, 255, 0.035);
+  background-image: linear-gradient(145deg, rgba(255,255,255,.075) 0%, rgba(255,255,255,.018) 52%, rgba(255,255,255,.04) 100%);
+  border-color: rgba(255,255,255,.14);
+  -webkit-backdrop-filter: blur(14px) saturate(155%);
+  backdrop-filter: blur(14px) saturate(155%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 16px 42px rgba(0,0,0,.16);
+}
+
+/* Keep image/video surfaces and media placeholders opaque for clean rendering. */
+html[data-theme] body :is(.hero-image, .project img, .identity-gallery img, .motion video, .motion figure, .showreel-screen, .showreel-screen video, .lightbox) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
