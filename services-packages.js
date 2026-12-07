@@ -1,4 +1,4 @@
-/* MASSYNE — Package selection pre-fills #project-brief without interrupting native/panel navigation. */
+/* MASSYNE — Service CTA takes the visitor straight to a pre-filled project brief. */
 (() => {
   "use strict";
 
@@ -6,37 +6,45 @@
   if (!triggers.length) return;
 
   const form = document.getElementById("project-brief");
+  const contact = document.getElementById("contact");
   const typeSelect = document.getElementById("brief-type");
-  const budgetSelect = document.getElementById("brief-budget");
-  const timelineSelect = document.getElementById("brief-timeline");
+  const messageInput = document.getElementById("brief-message");
   const nameInput = document.getElementById("brief-name");
   const feedback = document.getElementById("brief-feedback");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const setSelectValue = (select, value) => {
     if (!select || !value) return false;
-    const match = Array.from(select.options).some(opt => opt.value === value || opt.text === value);
-    if (!match) return false;
-    select.value = value;
+    const option = Array.from(select.options).find(opt => opt.value === value || opt.text.trim() === value);
+    if (!option) return false;
+    select.value = option.value || option.text;
     select.dispatchEvent(new Event("change", { bubbles: true }));
     return true;
   };
 
   triggers.forEach(trigger => {
     trigger.addEventListener("click", () => {
-      const packageName = trigger.dataset.packageName || "Selected package";
-      const packageType = trigger.dataset.packageType || "";
-      const packageBudget = trigger.dataset.packageBudget || "";
-      const packageTimeline = trigger.dataset.packageTimeline || "";
+      const serviceName = trigger.dataset.packageName || "Selected service";
+      const serviceType = trigger.dataset.packageType || "Other / Not sure yet";
+      const serviceDetails = trigger.dataset.packageDetails || "";
 
-      setSelectValue(typeSelect, packageType);
-      setSelectValue(budgetSelect, packageBudget);
-      setSelectValue(timelineSelect, packageTimeline);
+      setSelectValue(typeSelect, serviceType);
+
+      if (messageInput) {
+        messageInput.value = [
+          "I'm interested in: " + serviceName + ".",
+          "",
+          "Details of the service:",
+          serviceDetails,
+          "",
+          "My project requirements / additional details:",
+          ""
+        ].join("\n");
+        messageInput.dispatchEvent(new Event("input", { bubbles: true }));
+      }
 
       if (feedback) {
-        feedback.textContent = packageBudget
-          ? `Selected: ${packageName} (${packageBudget}) — complete your details below.`
-          : `Selected: ${packageName} — complete your details below.`;
+        feedback.textContent = serviceName + " selected — the service details are ready in your project brief. Add your own requirements and contact details below.";
       }
 
       if (form) {
@@ -45,13 +53,19 @@
         form.classList.add("is-prefilled");
       }
 
+      const destination = form || contact;
+      if (destination) {
+        destination.scrollIntoView({
+          behavior: reducedMotion.matches ? "auto" : "smooth",
+          block: "center"
+        });
+      }
+
       if (nameInput) {
-        const delay = reducedMotion.matches ? 40 : 420;
+        const focusDelay = reducedMotion.matches ? 0 : 550;
         window.setTimeout(() => {
-          if (document.body.contains(nameInput)) {
-            nameInput.focus({ preventScroll: true });
-          }
-        }, delay);
+          if (document.body.contains(nameInput)) nameInput.focus({ preventScroll: true });
+        }, focusDelay);
       }
     });
   });
