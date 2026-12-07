@@ -200,9 +200,7 @@ html[data-theme] #home-panel .word-carousel-mark {
     white-space: normal;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  html[data-theme] #home-panel .word-carousel-track { transform: none !important; }
-}
+/* Reduced-motion behavior is handled by the carousel script; do not override its inline transform. */
 
 
 /* Inline animated red word inside the HOME headline — no separate row below. */
