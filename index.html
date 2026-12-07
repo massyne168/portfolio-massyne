@@ -1311,37 +1311,58 @@ html[data-theme] section#home-panel.hero-clean-split .hero-clean-right figcaptio
 
   <script>
     (() => {
-      const loader = document.querySelector('[data-word-carousel]');
-      if (!loader || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const track = loader.querySelector('.word-carousel-track');
-      if (!track) return;
-      const rows = Array.from(track.children);
-      let index = 0;
-      const cycle = 4000;
-      const hold = cycle * 0.40;
-      const move = 520;
-      const step = () => {
-        const rowHeight = rows[0].getBoundingClientRect().height;
-        index += 1;
-        track.style.transition = 'transform 520ms cubic-bezier(.18, 1.22, .32, 1)';
-        track.style.transform = 'translate3d(0, ' + (-index * rowHeight * 1.02) + 'px, 0)';
-        window.setTimeout(() => {
-          track.style.transition = 'transform 90ms ease-out';
+      const initWordCarousel = () => {
+        const loader = document.querySelector('[data-word-carousel]');
+        if (!loader || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const windowEl = loader.querySelector('.word-carousel-window');
+        const track = loader.querySelector('.word-carousel-track');
+        if (!windowEl || !track) return;
+        const rows = Array.from(track.children);
+        if (rows.length < 2) return;
+
+        let index = 0;
+        const interval = 4000;
+        const duration = 560;
+        const settle = 100;
+
+        track.style.display = 'flex';
+        track.style.flexDirection = 'column';
+        track.style.willChange = 'transform';
+
+        const getRowHeight = () => {
+          const height = rows[0].getBoundingClientRect().height;
+          return height || parseFloat(getComputedStyle(rows[0]).height) || 0;
+        };
+
+        const advance = () => {
+          const rowHeight = getRowHeight();
+          if (!rowHeight) {
+            window.setTimeout(advance, 250);
+            return;
+          }
+
+          index += 1;
+          track.style.transition = 'transform ' + duration + 'ms cubic-bezier(.22, 1, .36, 1)';
           track.style.transform = 'translate3d(0, ' + (-index * rowHeight) + 'px, 0)';
+
           window.setTimeout(() => {
             if (index === rows.length - 1) {
               track.style.transition = 'none';
               track.style.transform = 'translate3d(0, 0, 0)';
               index = 0;
             }
-          }, 95);
-        }, move);
+            window.setTimeout(advance, interval - duration - settle);
+          }, duration + settle);
+        };
+
+        window.requestAnimationFrame(() => window.setTimeout(advance, 1200));
       };
-      const schedule = (delay) => window.setTimeout(() => {
-        step();
-        schedule(cycle);
-      }, delay);
-      schedule(hold);
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initWordCarousel, { once: true });
+      } else {
+        initWordCarousel();
+      }
     })();
   </script>
 </body>
