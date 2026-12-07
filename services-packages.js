@@ -1,72 +1,76 @@
-/* MASSYNE — Service CTA takes the visitor straight to a pre-filled project brief. */
+/* MASSYNE — Delegated service CTA: works even if portfolio sections are re-rendered. */
 (() => {
   "use strict";
 
-  const triggers = document.querySelectorAll("[data-package-cta]");
-  if (!triggers.length) return;
+  if (window.__massyneServiceBriefHandler) return;
+  window.__massyneServiceBriefHandler = true;
 
-  const form = document.getElementById("project-brief");
-  const contact = document.getElementById("contact");
-  const typeSelect = document.getElementById("brief-type");
-  const messageInput = document.getElementById("brief-message");
-  const nameInput = document.getElementById("brief-name");
-  const feedback = document.getElementById("brief-feedback");
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  document.addEventListener("click", (event) => {
+    const trigger = event.target instanceof Element
+      ? event.target.closest("[data-package-cta]")
+      : null;
+    if (!trigger) return;
 
-  const setSelectValue = (select, value) => {
-    if (!select || !value) return false;
-    const option = Array.from(select.options).find(opt => opt.value === value || opt.text.trim() === value);
-    if (!option) return false;
-    select.value = option.value || option.text;
-    select.dispatchEvent(new Event("change", { bubbles: true }));
-    return true;
-  };
+    event.preventDefault();
 
-  triggers.forEach(trigger => {
-    trigger.addEventListener("click", () => {
-      const serviceName = trigger.dataset.packageName || "Selected service";
-      const serviceType = trigger.dataset.packageType || "Other / Not sure yet";
-      const serviceDetails = trigger.dataset.packageDetails || "";
+    const form = document.getElementById("project-brief");
+    const contact = document.getElementById("contact");
+    const typeSelect = document.getElementById("brief-type");
+    const messageInput = document.getElementById("brief-message");
+    const nameInput = document.getElementById("brief-name");
+    const feedback = document.getElementById("brief-feedback");
 
-      setSelectValue(typeSelect, serviceType);
+    const serviceName = trigger.dataset.packageName || "Selected service";
+    const serviceType = trigger.dataset.packageType || "Other / Not sure yet";
+    const serviceDetails = trigger.dataset.packageDetails || "";
 
-      if (messageInput) {
-        messageInput.value = [
-          "I'm interested in: " + serviceName + ".",
-          "",
-          "Details of the service:",
-          serviceDetails,
-          "",
-          "My project requirements / additional details:",
-          ""
-        ].join("\n");
-        messageInput.dispatchEvent(new Event("input", { bubbles: true }));
+    if (typeSelect) {
+      const option = Array.from(typeSelect.options).find((item) =>
+        item.value.trim() === serviceType || item.text.trim() === serviceType
+      );
+      if (option) {
+        typeSelect.value = option.value;
+        typeSelect.dispatchEvent(new Event("input", { bubbles: true }));
+        typeSelect.dispatchEvent(new Event("change", { bubbles: true }));
       }
+    }
 
-      if (feedback) {
-        feedback.textContent = serviceName + " selected — the service details are ready in your project brief. Add your own requirements and contact details below.";
-      }
+    if (messageInput) {
+      messageInput.value = [
+        "I'm interested in: " + serviceName + ".",
+        "",
+        "Details of the service:",
+        serviceDetails,
+        "",
+        "My project requirements / additional details:",
+        ""
+      ].join("\n");
+      messageInput.dispatchEvent(new Event("input", { bubbles: true }));
+      messageInput.dispatchEvent(new Event("change", { bubbles: true }));
+    }
 
-      if (form) {
-        form.classList.remove("is-prefilled");
-        void form.offsetWidth;
-        form.classList.add("is-prefilled");
-      }
+    if (feedback) {
+      feedback.textContent = serviceName + " selected. The service details are ready below — add your requirements and contact details.";
+    }
 
-      const destination = form || contact;
-      if (destination) {
-        destination.scrollIntoView({
-          behavior: reducedMotion.matches ? "auto" : "smooth",
-          block: "center"
-        });
-      }
+    if (form) {
+      form.classList.remove("is-prefilled");
+      void form.offsetWidth;
+      form.classList.add("is-prefilled");
+    }
 
-      if (nameInput) {
-        const focusDelay = reducedMotion.matches ? 0 : 550;
-        window.setTimeout(() => {
-          if (document.body.contains(nameInput)) nameInput.focus({ preventScroll: true });
-        }, focusDelay);
-      }
-    });
-  });
+    const destination = form || contact;
+    if (destination) {
+      destination.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "center"
+      });
+    }
+
+    if (nameInput) {
+      window.setTimeout(() => {
+        if (document.body.contains(nameInput)) nameInput.focus({ preventScroll: true });
+      }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 650);
+    }
+  }, true);
 })();
