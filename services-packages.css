@@ -44,11 +44,11 @@ html[data-theme] body #services .studio-packages-note {
   color: rgba(245, 235, 208, 0.62) !important;
 }
 
-/* Match the portfolio's shared dark canvas; do not create a separate crimson chapter. */
+/* Let the site's existing fixed background show through without a Services-only layer. */
 html[data-theme] body #services.studio-services {
-  background:
-    radial-gradient(ellipse at 86% 20%, color-mix(in srgb, var(--red-bright) 15%, transparent), transparent 43%),
-    var(--ink-soft, #09090c) !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
   color: var(--paper, #f5ebd0) !important;
   border-color: var(--line, rgba(255,255,255,.1)) !important;
 }
@@ -99,14 +99,14 @@ html[data-theme] body #services .package-card {
   row-gap: 16px;
   padding: clamp(22px, 2.4vw, 30px);
   border-radius: 22px;
-  background: #0d0d0f;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.068) 0%, rgba(255, 255, 255, 0.022) 55%, rgba(255, 255, 255, 0.045) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   -webkit-backdrop-filter: blur(5px) saturate(165%) brightness(1.06);
   backdrop-filter: blur(5px) saturate(165%) brightness(1.06);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
-    0 24px 56px rgba(0, 0, 0, 0.55);
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 24px 60px rgba(0, 0, 0, 0.42);
   transition: transform 0.25s cubic-bezier(0.22, 0.61, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
@@ -156,12 +156,12 @@ html[data-theme] body #services .package-card .reticle::after { bottom: 1px; rig
 
 /* Featured card — Crimson tint */
 html[data-theme] body #services .package-card.is-featured {
-  background: linear-gradient(160deg, #0d0d0f 0%, #1a0508 50%, #0d0d0f 100%);
-  border-color: rgba(153, 0, 17, 0.4);
+  background: linear-gradient(155deg, rgba(153, 0, 17, 0.12) 0%, rgba(255, 255, 255, 0.025) 55%, rgba(255, 255, 255, 0.045) 100%);
+  border-color: rgba(255, 85, 115, 0.32);
   box-shadow:
-    inset 0 1px 0 rgba(153, 0, 17, 0.12),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
-    0 28px 64px rgba(153, 0, 17, 0.22);
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 24px 60px rgba(0, 0, 0, 0.42);
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
