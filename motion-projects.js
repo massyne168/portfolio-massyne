@@ -84,7 +84,7 @@
       // Lazy-bind source on first activation
       if (!preview.src || preview.getAttribute('src') !== source) {
         preview.src = source;
-        preview.preload = 'auto';
+        preview.preload = 'metadata';
       }
 
       revealPreview(card, preview);
@@ -135,12 +135,22 @@
         return;
       }
 
+      // Decode/play only the most visible preview at a time to limit GPU/video work.
+      let bestCard = null;
+      let bestArea = 0;
       cards.forEach(card => {
-        if (isCardInViewport(card)) {
-          playCard(card);
-        } else {
-          pauseCard(card);
+        const rect = card.getBoundingClientRect();
+        const visibleWidth = Math.max(0, Math.min(rect.right, window.innerWidth) - Math.max(rect.left, 0));
+        const visibleHeight = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0));
+        const area = visibleWidth * visibleHeight;
+        if (area > bestArea) {
+          bestArea = area;
+          bestCard = card;
         }
+      });
+      cards.forEach(card => {
+        if (card === bestCard && bestArea > 0) playCard(card);
+        else pauseCard(card);
       });
     });
   }
@@ -148,18 +158,8 @@
   // Card-level IntersectionObserver for efficient viewport tracking
   let cardObserver = null;
   if ('IntersectionObserver' in window) {
-    cardObserver = new IntersectionObserver(entries => {
-      if (!isMotionActive()) {
-        pauseAll();
-        return;
-      }
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          playCard(entry.target);
-        } else {
-          pauseCard(entry.target);
-        }
-      });
+    cardObserver = new IntersectionObserver(() => {
+      syncPlayback();
     }, { rootMargin: '100px 0px', threshold: [0, 0.15] });
 
     cards.forEach(card => cardObserver.observe(card));
