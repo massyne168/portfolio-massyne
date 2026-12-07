@@ -1341,13 +1341,13 @@ html[data-theme] section#home-panel.hero-clean-split .hero-clean-right figcaptio
           }, 95);
         }, move);
       };
-      const run = () => {
+      const schedule = (delay) => {
         window.setTimeout(() => {
           tick();
-          window.setTimeout(run, cycle - hold);
-        }, hold);
+          schedule(cycle);
+        }, delay);
       };
-      run();
+      schedule(hold);
     })();
   </script>
 </body>
