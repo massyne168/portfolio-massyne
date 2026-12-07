@@ -44,6 +44,19 @@ html[data-theme] body #services .studio-packages-note {
   color: rgba(245, 235, 208, 0.62) !important;
 }
 
+/* Match the portfolio's shared dark canvas; do not create a separate crimson chapter. */
+html[data-theme] body #services.studio-services {
+  background:
+    radial-gradient(ellipse at 86% 20%, color-mix(in srgb, var(--red-bright) 15%, transparent), transparent 43%),
+    var(--ink-soft, #09090c) !important;
+  color: var(--paper, #f5ebd0) !important;
+  border-color: var(--line, rgba(255,255,255,.1)) !important;
+}
+
+html[data-theme] body #services :is(h2, h3, h4, p, a, span, em, .eyebrow, .package-index, .package-summary, .package-features li) {
+  color: inherit;
+}
+
 /* Grid + Subgrid so all 3 package cards align across header, price, deliverables, and CTA */
 html[data-theme] body #services .packages-grid {
   display: grid;
