@@ -55,8 +55,9 @@
 
     if (form) {
       form.classList.remove("is-prefilled");
-      void form.offsetWidth;
-      form.classList.add("is-prefilled");
+      window.requestAnimationFrame(() => {
+        if (document.body.contains(form)) form.classList.add("is-prefilled");
+      });
     }
 
     const destination = form || contact;
