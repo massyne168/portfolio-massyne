@@ -99,12 +99,13 @@ html[data-theme] body #services .package-card {
   row-gap: 16px;
   padding: clamp(22px, 2.4vw, 30px);
   border-radius: 22px;
+  /* Match the visible Contact glass: let the shared page background read through. */
   background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.018) 52%, rgba(255, 255, 255, 0.045) 100%),
-    rgba(10, 10, 14, 0.22);
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  -webkit-backdrop-filter: blur(18px) saturate(180%) brightness(1.08);
-  backdrop-filter: blur(18px) saturate(180%) brightness(1.08);
+    linear-gradient(145deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.012) 48%, rgba(255, 255, 255, 0.035) 100%),
+    rgba(8, 8, 12, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(190%) brightness(1.12) !important;
+  backdrop-filter: blur(24px) saturate(190%) brightness(1.12) !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.32),
     inset 0 -1px 0 rgba(255, 255, 255, 0.06),
@@ -159,10 +160,10 @@ html[data-theme] body #services .package-card .reticle::after { bottom: 1px; rig
 /* Featured card — Crimson tint */
 html[data-theme] body #services .package-card.is-featured {
   background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(153, 0, 17, 0.045) 48%, rgba(255, 255, 255, 0.035) 100%),
-    rgba(10, 10, 14, 0.2);
-  -webkit-backdrop-filter: blur(18px) saturate(185%) brightness(1.08);
-  backdrop-filter: blur(18px) saturate(185%) brightness(1.08);
+    linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(153, 0, 17, 0.035) 48%, rgba(255, 255, 255, 0.03) 100%),
+    rgba(8, 8, 12, 0.07) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(190%) brightness(1.12) !important;
+  backdrop-filter: blur(24px) saturate(190%) brightness(1.12) !important;
   border-color: rgba(255, 85, 115, 0.32);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.32),
