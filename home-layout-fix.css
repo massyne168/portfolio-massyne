@@ -139,3 +139,67 @@ html[data-theme] #home-panel .tool-app-icon svg { width:19px !important; height:
 @media (prefers-reduced-motion: reduce) {
   html[data-theme] #home-panel .hero-tools-list li { transition:none !important; }
 }
+
+/* MASSYNE HOME — Word Carousel Loader. Original implementation from the supplied settings brief. */
+html[data-theme] #home-panel .word-carousel-loader {
+  display: inline-flex;
+  align-items: center;
+  gap: .25em;
+  width: fit-content;
+  max-width: 100%;
+  min-height: calc(1.6em * 1.5);
+  margin: 14px 0 2px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.6em;
+  letter-spacing: -.035em;
+  white-space: nowrap;
+  isolation: isolate;
+}
+html[data-theme] #home-panel .word-carousel-static {
+  color: rgba(255,255,255,.55);
+  flex: 0 0 auto;
+}
+html[data-theme] #home-panel .word-carousel-window {
+  display: block;
+  position: relative;
+  height: 1.6em;
+  overflow: hidden;
+  min-width: 0;
+  color: #fff;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 70%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 70%, transparent 100%);
+}
+html[data-theme] #home-panel .word-carousel-track {
+  display: flex;
+  flex-direction: column;
+  transform: translate3d(0,0,0);
+  will-change: transform;
+}
+html[data-theme] #home-panel .word-carousel-track > span {
+  display: block;
+  flex: 0 0 1.6em;
+  height: 1.6em;
+  line-height: 1.6em;
+}
+html[data-theme] #home-panel .word-carousel-mark {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: #a50925;
+  box-shadow: 0 0 12px rgba(165,9,37,.65);
+}
+@media (max-width: 850px) {
+  html[data-theme] #home-panel .word-carousel-loader {
+    font-size: clamp(19px, 4.8vw, 24px);
+    margin-top: 12px;
+    white-space: normal;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] #home-panel .word-carousel-track { transform: none !important; }
+}
