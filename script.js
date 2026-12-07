@@ -1,6 +1,16 @@
 (() => {
   "use strict";
   const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  // Defer off-screen portfolio artwork; keep the hero/preloader eager for first paint.
+  document.querySelectorAll("img").forEach(img => {
+    if (img.closest(".hero-image, .site-preloader, .signature-intro")) {
+      img.fetchPriority = "high";
+      return;
+    }
+    if (!img.hasAttribute("loading")) img.loading = "lazy";
+    if (!img.hasAttribute("decoding")) img.decoding = "async";
+  });
   const nav = document.querySelector("#nav");
   const menu = document.querySelector(".menu");
   const header = document.querySelector(".site-header");
