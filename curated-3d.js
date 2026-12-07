@@ -49,6 +49,13 @@
   let animationId = null;
   let scrubberDragging = false;
 
+  // Keep the 3D scene idle between interactions instead of repainting at 60fps.
+  function wakePhysics() {
+    if (mode === "3d" && visible && !document.hidden && !animationId) {
+      animationId = window.requestAnimationFrame(physicsLoop);
+    }
+  }
+
   // Card per-instance physics state for spring-lerp hover tilt
   const cardState = new WeakMap();
   // Freeze the hover hit-box at pointer entry; transformed bounds must not feed back into tilt math.
@@ -137,6 +144,7 @@
         state.targetTiltY = px * 24;  // rotateY ±24deg toward cursor
         state.targetTiltX = -py * 24; // rotateX ±24deg toward cursor
         state.targetLiftZ = 46;       // lift +46px forward in 3D Z-space
+        wakePhysics();
       }
       // Neutral light reflection location
       card.style.setProperty("--sheen-x", `${((px + 0.5) * 100).toFixed(1)}%`);
@@ -158,6 +166,7 @@
         state.targetTiltX = 0;
         state.targetTiltY = 0;
         state.targetLiftZ = 0;
+        wakePhysics();
       }
       card.classList.remove("is-hovered");
       hovering = false;
@@ -237,14 +246,15 @@
 
   // 60fps Deep 3D Curved Orbital Physics Loop
   function physicsLoop(timestamp) {
+    let needsAnotherFrame = false;
     if (mode === "3d" && visible && !document.hidden && count > 0) {
-      const time = timestamp * 0.001; // seconds
 
       // Silky smooth orbital inertia lerp
       let diff = targetPos - currentPos;
       diff = ((diff + count * 1.5) % count) - count * 0.5;
       if (Math.abs(diff) > 0.0005) {
         currentPos += diff * 0.068;
+        needsAnotherFrame = true;
       } else {
         currentPos = targetPos;
       }
@@ -272,9 +282,15 @@
         if (!state) return;
 
         // Spring-lerp hover tilt (0.08 spring-lerp)
-        state.tiltX += (state.targetTiltX - state.tiltX) * 0.08;
-        state.tiltY += (state.targetTiltY - state.tiltY) * 0.08;
-        state.liftZ += (state.targetLiftZ - state.liftZ) * 0.08;
+        const tiltXDelta = state.targetTiltX - state.tiltX;
+        const tiltYDelta = state.targetTiltY - state.tiltY;
+        const liftDelta = state.targetLiftZ - state.liftZ;
+        if (Math.abs(tiltXDelta) > 0.03 || Math.abs(tiltYDelta) > 0.03 || Math.abs(liftDelta) > 0.08) {
+          needsAnotherFrame = true;
+        }
+        state.tiltX += tiltXDelta * 0.18;
+        state.tiltY += tiltYDelta * 0.18;
+        state.liftZ += liftDelta * 0.18;
 
         // Nearest angular position relative to center
         const offset = nearest(index, currentPos);
@@ -300,12 +316,12 @@
         // x = Math.sin(angleRad) * radius
         // z = (Math.cos(angleRad) - 1) * radius * 1.24 + centerBoost
         // rotY = -angleDeg * 1.28
-        // Floating 3D levitation = Math.sin(t + idx * 1.15) * 4.5px
+        // Static resting pose; the loop sleeps when no interaction or transition is active.
         const centerBoost = Math.max(0, 1 - absOffset) * 120 * depthScale;
         const x = Math.sin(angleRad) * radius;
         const z = (Math.cos(angleRad) - 1) * radius * 1.24 * depthScale + centerBoost;
         const rotY = -angleDeg * 1.28 * rotationScale;
-        const levitation = isReduced ? 0 : Math.sin(time * 2.2 + index * 1.15) * 4.5;
+        const levitation = 0;
 
         const isCenter = absOffset < 0.45;
         const opacity = absOffset <= 1.5 ? 1 : Math.max(0, 1 - (absOffset - 1.5) / 1.7);
@@ -331,7 +347,11 @@
       }
     }
 
-    animationId = window.requestAnimationFrame(physicsLoop);
+    if (needsAnotherFrame && mode === "3d" && visible && !document.hidden) {
+      animationId = window.requestAnimationFrame(physicsLoop);
+    } else {
+      animationId = null;
+    }
   }
 
   const changeSlide = (index, isManual = true) => {
@@ -339,6 +359,7 @@
     if (!count) return;
     targetPos = Math.round(index);
     targetPos = ((targetPos % count) + count) % count;
+    wakePhysics();
   };
 
   // Autoplay Logic
@@ -393,7 +414,7 @@
 
     if (is3D) {
       updateLabels(active, currentFilterCategory);
-      if (!animationId) animationId = window.requestAnimationFrame(physicsLoop);
+      wakePhysics();
     } else {
       cards.forEach(card => {
         card.classList.remove("is-carousel-active", "is-carousel-near", "is-hovered");
@@ -463,6 +484,7 @@
       event.stopPropagation();
       userAction();
       targetPos = Math.round(currentPos + offset);
+      wakePhysics();
     }
     // If center artwork is clicked, allow event to propagate to open case study / modal!
   }, true);
@@ -497,6 +519,7 @@
     if (drag.moving) {
       const slideStep = window.innerWidth <= 850 ? 210 : 320;
       targetPos = drag.startPos - (dx / slideStep);
+      wakePhysics();
       if (event.cancelable) event.preventDefault();
     }
   });
@@ -510,6 +533,7 @@
     if (moved) {
       suppressClickUntil = performance.now() + 350;
       targetPos = Math.round(targetPos);
+      wakePhysics();
     }
     try {
       if (grid.hasPointerCapture(event.pointerId)) grid.releasePointerCapture(event.pointerId);
@@ -539,6 +563,7 @@
       const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
       targetPos = Math.round(ratio * (count - 1));
       userAction();
+      wakePhysics();
     };
 
     scrubber.addEventListener("pointerdown", event => {
@@ -576,14 +601,12 @@
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver(entries => {
       visible = entries.some(entry => entry.isIntersecting);
-      if (visible && mode === "3d" && !animationId) {
-        animationId = window.requestAnimationFrame(physicsLoop);
-      }
+      if (visible && mode === "3d") wakePhysics();
     }, { threshold: 0.15 });
     observer.observe(stage);
   } else {
     visible = true;
-    animationId = window.requestAnimationFrame(physicsLoop);
+    wakePhysics();
   }
 
   // Live Category Filtering Integration (All Artwork & Mockups)
