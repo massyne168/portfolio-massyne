@@ -226,20 +226,32 @@ html[data-theme] #home-panel .hero-v2-title .word-carousel-inline {
   white-space: nowrap !important;
 }
 html[data-theme] #home-panel .hero-v2-title .word-carousel-inline .word-carousel-window {
+  display: block !important;
+  position: relative !important;
   height: 1.08em !important;
+  max-height: 1.08em !important;
   overflow: hidden !important;
   min-width: 0 !important;
+  width: max-content !important;
+  vertical-align: top !important;
   color: #a50925 !important;
   -webkit-mask-image: none !important;
   mask-image: none !important;
 }
 html[data-theme] #home-panel .hero-v2-title .word-carousel-inline .word-carousel-track {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  width: max-content !important;
   color: #a50925 !important;
   will-change: transform;
 }
 html[data-theme] #home-panel .hero-v2-title .word-carousel-inline .word-carousel-track > span {
+  display: block !important;
   height: 1.08em !important;
+  min-height: 1.08em !important;
   line-height: 1.08em !important;
   flex: 0 0 1.08em !important;
+  white-space: nowrap !important;
   color: #a50925 !important;
 }
