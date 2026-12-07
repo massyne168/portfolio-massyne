@@ -1,13 +1,5 @@
-/* Approved reversed-color chapters. */
-html body #services.studio-services{background:var(--site-accent, var(--site-accent, #990011))!important;border-color:color-mix(in srgb, var(--site-light, var(--site-light, #FCF6F5)) 30.2%, transparent)!important;color:var(--site-light, var(--site-light, #FCF6F5))!important}
-html body #services :is(h2,h3,p,a,span,em,.eyebrow,.service-index){color:var(--site-light, var(--site-light, #FCF6F5))!important}
-html body #services :is(.studio-services-header>p,.service-item>p){color:color-mix(in srgb, var(--site-light, var(--site-light, #FCF6F5)) 85.1%, transparent)!important}
-html body #services .services-list{background:color-mix(in srgb, var(--site-light, var(--site-light, #FCF6F5)) 25.1%, transparent)!important;border-color:color-mix(in srgb, var(--site-light, var(--site-light, #FCF6F5)) 25.1%, transparent)!important;box-shadow:none!important}
-html body #services .service-item{background:var(--site-accent, var(--site-accent, #990011))!important;border-color:color-mix(in srgb, var(--site-light, var(--site-light, #FCF6F5)) 25.1%, transparent)!important;box-shadow:none!important}
-html body #services .service-item:hover{background:var(--site-accent, var(--site-accent, #990011))!important}
-html body #services .service-item>a{background:transparent!important;border-color:color-mix(in srgb, var(--site-light, var(--site-light, #FCF6F5)) 43.9%, transparent)!important}
-html body #services .studio-services-foot{background:transparent!important;border-color:color-mix(in srgb, var(--site-light, var(--site-light, #FCF6F5)) 25.1%, transparent)!important}
-html body #services a:focus-visible{outline:2px solid var(--site-light, var(--site-light, #FCF6F5));outline-offset:5px}
+/* Services now uses the portfolio's shared dark section surface.
+   Keep the reversed crimson treatment only on the process comparison below. */
 /* Second reversed section: signature comparison. */
 html body #process.process-comparison{background:var(--site-accent, var(--site-accent, #990011))!important;color:var(--site-light, var(--site-light, #FCF6F5))!important;padding:70px 5vw;border-color:color-mix(in srgb, var(--site-light, var(--site-light, #FCF6F5)) 25.1%, transparent)!important}
 html body #process :is(h2,p,em,.eyebrow,.comparison-caption,.comparison-caption span,.comparison-controls,.comparison-controls span){color:var(--site-light, var(--site-light, #FCF6F5))!important}
