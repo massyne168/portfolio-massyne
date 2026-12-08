@@ -458,3 +458,71 @@ html[data-theme] body #services .packages-custom-note a:hover {
     display: none;
   }
 }
+
+/* 2026-12-08 — Keep Services cards in a two-column layout on phones. */
+@media (max-width: 600px) {
+  html[data-theme] body #services .services-list,
+  html[data-theme] body #services .packages-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    align-items: stretch !important;
+  }
+
+  html[data-theme] body #services .services-list > .service-item,
+  html[data-theme] body #services .packages-grid > .package-card {
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 14px 12px !important;
+    border-radius: 12px !important;
+    overflow-wrap: anywhere;
+  }
+
+  html[data-theme] body #services .services-list > .service-item h3 {
+    font-size: clamp(.94rem, 4vw, 1.15rem) !important;
+    line-height: 1.12 !important;
+  }
+
+  html[data-theme] body #services .services-list > .service-item p {
+    font-size: .72rem !important;
+    line-height: 1.5 !important;
+  }
+
+  html[data-theme] body #services .services-list > .service-item a {
+    font-size: .53rem !important;
+    gap: 6px !important;
+    max-width: 100%;
+  }
+
+  html[data-theme] body #services .packages-grid > .package-card {
+    row-gap: 9px !important;
+  }
+
+  html[data-theme] body #services .packages-grid .package-card :is(h3, h4) {
+    font-size: clamp(.9rem, 3.8vw, 1.08rem) !important;
+    line-height: 1.15 !important;
+  }
+
+  html[data-theme] body #services .packages-grid .package-card :is(p, li) {
+    font-size: .68rem !important;
+    line-height: 1.45 !important;
+  }
+
+  html[data-theme] body #services .packages-grid .package-cta {
+    min-height: 40px !important;
+    padding: 9px 8px !important;
+    font-size: .55rem !important;
+  }
+}
+
+@media (max-width: 360px) {
+  html[data-theme] body #services .services-list,
+  html[data-theme] body #services .packages-grid {
+    gap: 6px !important;
+  }
+
+  html[data-theme] body #services .services-list > .service-item,
+  html[data-theme] body #services .packages-grid > .package-card {
+    padding: 11px 9px !important;
+  }
+}
