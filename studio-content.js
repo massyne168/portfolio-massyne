@@ -268,6 +268,13 @@ window.MASSYNE_STUDIO_CONTENT = {
   "archive": [
     {
       "title": "N_ANQTI",
+      "category": "posters",
+      "image": "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/studio-uploads/2026/12/34a6d982-1ada-4ad6-9bc0-4fec2292a590-profile4.jpg",
+      "alt": "",
+      "id": "archiv-n-anqti"
+    },
+    {
+      "title": "N_ANQTI",
       "category": "logos",
       "image": "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/studio-uploads/2026/12/d795b5fd-e045-4755-bf63-6a70997b8328-profile1.jpg",
       "alt": "",
