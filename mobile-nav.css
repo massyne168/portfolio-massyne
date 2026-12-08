@@ -596,3 +596,99 @@
     white-space:nowrap;
   }
 }
+
+
+/* 2026-12-08 MOBILE HOME TYPOGRAPHY — prevent hero copy collisions on narrow screens. */
+@media (max-width: 850px) {
+  html body.section-view-ready.mobile-scroll-flow #home-panel .hero-v2-content {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  html body.section-view-ready.mobile-scroll-flow #home-panel .hero-v2-content > * {
+    position: relative !important;
+    inset: auto !important;
+    float: none !important;
+    clear: both !important;
+    flex: 0 0 auto !important;
+    transform: none !important;
+    translate: none !important;
+    animation: none !important;
+    box-sizing: border-box !important;
+  }
+
+  html body.section-view-ready.mobile-scroll-flow #home-panel .hero-v2-content > .hero-v2-title {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: clamp(2rem, 8vw, 2.7rem) !important;
+    line-height: 1.12 !important;
+    letter-spacing: -.045em !important;
+    text-wrap: pretty !important;
+    overflow: visible !important;
+  }
+
+  html body.section-view-ready.mobile-scroll-flow #home-panel .hero-v2-title .word-carousel-inline {
+    height: 1.12em !important;
+    min-height: 0 !important;
+    line-height: 1.12 !important;
+    vertical-align: -.04em !important;
+  }
+
+  html body.section-view-ready.mobile-scroll-flow #home-panel .hero-v2-title .word-carousel-inline .word-carousel-window,
+  html body.section-view-ready.mobile-scroll-flow #home-panel .hero-v2-title .word-carousel-inline .word-carousel-track > span {
+    height: 1.12em !important;
+    max-height: 1.12em !important;
+    min-height: 1.12em !important;
+    line-height: 1.12em !important;
+  }
+
+  html body.section-view-ready.mobile-scroll-flow #home-panel .hero-v2-content > .hero-v2-subtitle {
+    display: block !important;
+    width: 100% !important;
+    max-width: 38rem !important;
+    margin: 20px 0 0 !important;
+    padding: 0 !important;
+    font-size: clamp(.98rem, 4.1vw, 1.12rem) !important;
+    line-height: 1.55 !important;
+    white-space: normal !important;
+  }
+
+  html body.section-view-ready.mobile-scroll-flow #home-panel .hero-v2-content > .hero-v2-description {
+    display: block !important;
+    width: 100% !important;
+    max-width: 38rem !important;
+    margin: 12px 0 0 !important;
+    padding: 0 !important;
+    font-size: .94rem !important;
+    line-height: 1.65 !important;
+    white-space: normal !important;
+  }
+
+  body.mobile-bottom-nav-active,
+  body.section-view-ready.mobile-scroll-flow {
+    padding-bottom: calc(116px + env(safe-area-inset-bottom)) !important;
+  }
+}
+
+@media (max-width: 390px) {
+  html body.section-view-ready.mobile-scroll-flow #home-panel .hero-v2-content > .hero-v2-title {
+    font-size: clamp(1.9rem, 7.7vw, 2.35rem) !important;
+    line-height: 1.14 !important;
+  }
+
+  html body.section-view-ready.mobile-scroll-flow #home-panel .hero-v2-content > .hero-v2-subtitle {
+    margin-top: 18px !important;
+    font-size: .98rem !important;
+  }
+}
