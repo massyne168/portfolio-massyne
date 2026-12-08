@@ -32,9 +32,11 @@ window.MASSYNE_STUDIO_CONTENT = {
     },
     "workArtworkSize": 130,
     "visualControls": {
-      "heroTitleSize": 90,
-      "heroTitleX": 22,
-      "heroTitleY": 48,
+      "allTitlesSize": 100,
+      "allTextSize": 100,
+      "heroTitleSize": 85,
+      "heroTitleX": 0,
+      "heroTitleY": 0,
       "heroTextSize": 92,
       "heroTextX": -2,
       "heroTextY": 29,
@@ -264,6 +266,13 @@ window.MASSYNE_STUDIO_CONTENT = {
     }
   ],
   "archive": [
+    {
+      "title": "N_ANQTI",
+      "category": "logos",
+      "image": "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/studio-uploads/2026/12/d795b5fd-e045-4755-bf63-6a70997b8328-profile1.jpg",
+      "alt": "",
+      "id": "archiv-n-anqti"
+    },
     {
       "title": "COASTAL COUNTY",
       "category": "posters",
