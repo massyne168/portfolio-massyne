@@ -559,3 +559,46 @@ html[data-theme] body #services .packages-custom-note a:hover {
     white-space: normal !important;
   }
 }
+
+
+/* 2026-12-08 — Definitive mobile CTA sizing override (the base CTA is width:100%). */
+@media (max-width: 600px) {
+  html[data-theme] body #services .packages-grid > .package-card > .package-foot {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    width: 100% !important;
+    padding-top: 4px !important;
+  }
+
+  html[data-theme] body #services .packages-grid > .package-card > .package-foot > button.package-cta {
+    display: inline-flex !important;
+    flex: 0 1 auto !important;
+    width: 82% !important;
+    min-width: 0 !important;
+    max-width: 150px !important;
+    min-height: 30px !important;
+    height: 30px !important;
+    padding: 4px 7px !important;
+    margin: 0 auto !important;
+    gap: 4px !important;
+    justify-content: center !important;
+    font-size: .44rem !important;
+    line-height: 1 !important;
+    letter-spacing: .025em !important;
+    border-radius: 999px !important;
+    box-sizing: border-box !important;
+  }
+
+  html[data-theme] body #services .packages-grid > .package-card > .package-foot > button.package-cta > span:first-child {
+    min-width: 0 !important;
+    white-space: nowrap !important;
+    font-size: inherit !important;
+    letter-spacing: inherit !important;
+  }
+
+  html[data-theme] body #services .packages-grid > .package-card > .package-foot > button.package-cta > span:last-child {
+    flex: 0 0 auto !important;
+    font-size: .7em !important;
+  }
+}
