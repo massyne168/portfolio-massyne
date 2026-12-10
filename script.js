@@ -155,6 +155,37 @@
     });
   });
 
+  // Serve compact WebP thumbnails for Archive cards; keep originals for the viewer.
+  const archiveGrid = document.querySelector("#archive .archive-grid");
+  const optimizeArchiveThumbs = root => {
+    if (!root) return;
+    root.querySelectorAll(".archive-item img").forEach(image => {
+      if (image.dataset.thumbOptimized === "true") return;
+      const original = image.dataset.fullSrc || image.currentSrc || image.src;
+      if (!original || !/^https?:/i.test(original) || original.includes("wsrv.nl")) return;
+      image.dataset.fullSrc = original;
+      image.dataset.thumbOptimized = "true";
+      image.loading = "lazy";
+      image.decoding = "async";
+      image.fetchPriority = "low";
+      const proxy = width => "https://wsrv.nl/?url=" + encodeURIComponent(original) + "&w=" + width + "&fit=inside&output=webp&q=76";
+      image.sizes = "(max-width: 640px) 88vw, (max-width: 1100px) 44vw, 30vw";
+      image.srcset = proxy(360) + " 360w, " + proxy(640) + " 640w";
+      image.src = proxy(640);
+      image.addEventListener("error", () => {
+        if (image.dataset.thumbFallback === "true") return;
+        image.dataset.thumbFallback = "true";
+        image.removeAttribute("srcset");
+        image.src = original;
+      }, { once: true });
+    });
+  };
+  optimizeArchiveThumbs(archiveGrid);
+  if (archiveGrid && "MutationObserver" in window) {
+    const archiveThumbObserver = new MutationObserver(() => optimizeArchiveThumbs(archiveGrid));
+    archiveThumbObserver.observe(archiveGrid, { childList: true, subtree: true });
+  }
+
   // Accessible archive gallery preview with smooth zoom and previous/next controls.
   const dialog = document.querySelector(".lightbox");
   const previewImage = dialog?.querySelector("img");
@@ -175,7 +206,7 @@
     dialog.classList.toggle("archive-fullscreen", archivePreview);
     previewImage.classList.remove("is-changing");
     void previewImage.offsetWidth;
-    previewImage.src = image.currentSrc || image.src;
+    previewImage.src = image.dataset.fullSrc || image.currentSrc || image.src;
     previewImage.alt = image.alt;
     previewImage.classList.add("is-changing");
     if (previewLabel) previewLabel.textContent = image.alt + " — " + (index + 1) + " of " + previewItems.length;
