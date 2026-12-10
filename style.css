@@ -146,6 +146,7 @@ footer a:last-child{color:var(--red-bright)}
 
 /* Archive artwork opens in a compact, centered gallery card. */
 .lightbox.archive-fullscreen{
+  position:relative !important;
   box-sizing:border-box !important;
   width:min(70vw,900px) !important;
   max-width:900px !important;
@@ -174,9 +175,9 @@ footer a:last-child{color:var(--red-bright)}
     padding:14px 14px 50px !important;
   }
 }
-.lightbox .lightbox-close{position:absolute;z-index:3;right:12px;top:12px;width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffffff38;border-radius:50%;background:#17171ddd;color:white;cursor:pointer;padding:0;font:400 1.65rem/1 var(--body);transition:background .25s,transform .25s}
+.lightbox .lightbox-close{position:absolute !important;z-index:5;right:12px !important;top:12px !important;left:auto !important;bottom:auto !important;width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffffff55;border-radius:50%;background:#17171ddd;color:white;cursor:pointer;padding:0;font:400 1.65rem/1 var(--body);transition:background .25s,transform .25s}
 .lightbox .lightbox-close:hover{background:var(--red);transform:rotate(90deg)}
-.lightbox .lightbox-nav{position:absolute;z-index:3;top:50%;width:46px;height:46px;display:grid;place-items:center;transform:translateY(-50%);border:1px solid #ffffff38;border-radius:50%;background:#17171ddd;color:#fff;cursor:pointer;padding:0;font:400 1.45rem/1 var(--body);transition:background .25s,scale .25s}
+.lightbox .lightbox-nav{position:absolute !important;z-index:4;top:50% !important;bottom:auto !important;width:46px;height:46px;display:grid;place-items:center;transform:translateY(-50%) !important;border:1px solid #ffffff55;border-radius:50%;background:#17171ddd;color:#fff;cursor:pointer;padding:0;font:400 1.45rem/1 var(--body);transition:background .25s,scale .25s}
 .lightbox .lightbox-nav:hover{background:var(--red);scale:1.08}
 .lightbox .lightbox-prev{left:12px}
 .lightbox .lightbox-next{right:12px}
