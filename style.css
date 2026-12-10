@@ -143,6 +143,25 @@ footer a:last-child{color:var(--red-bright)}
 .lightbox{max-width:none;width:min(95vw,1200px);height:min(92dvh,880px);padding:0 0 52px;background:#0c0c0f;color:var(--paper);border:1px solid var(--line);box-shadow:0 35px 100px #000b}
 .lightbox::backdrop{background:rgba(0,0,0,.91)}
 .lightbox img{height:100%;width:100%;object-fit:contain}
+
+/* Archive artwork opens as a contained preview, not a viewport-filling takeover. */
+.lightbox.archive-fullscreen{
+  width:min(82vw,1120px);
+  height:min(82dvh,780px);
+  zoom:1 !important;
+  padding-bottom:44px;
+}
+.lightbox.archive-fullscreen img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+@media(max-width:850px){
+  .lightbox.archive-fullscreen{
+    width:92vw;
+    height:78dvh;
+  }
+}
 .lightbox button{position:absolute;right:0;top:0;border:0;background:var(--red);color:white;cursor:pointer;padding:11px 16px;font:500 .66rem var(--mono);text-transform:uppercase}
 .lightbox p{position:absolute;bottom:0;left:15px;font:500 .65rem var(--mono);text-transform:uppercase;color:var(--muted)}
 .reveal-pending{opacity:0;transform:translateY(23px)}
