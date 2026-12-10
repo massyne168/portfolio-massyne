@@ -1299,7 +1299,13 @@ html[data-theme] section#home-panel.hero-clean-split .hero-clean-right figcaptio
   </footer>
 
   <a class="dashboard-shortcut" href="/studio.html" aria-label="Open MASSYNE Studio dashboard">DASHBOARD <span aria-hidden="true">↗</span></a>
-  <dialog class="lightbox"><button aria-label="Close preview">Close ×</button><img alt=""><p></p></dialog>
+  <dialog class="lightbox" aria-label="Artwork preview">
+    <button class="lightbox-close" type="button" aria-label="Close preview">×</button>
+    <button class="lightbox-nav lightbox-prev" type="button" aria-label="Previous artwork">←</button>
+    <img alt="">
+    <button class="lightbox-nav lightbox-next" type="button" aria-label="Next artwork">→</button>
+    <p></p>
+  </dialog>
 
   <script src="/studio-content.js"></script>
   <script src="/studio-live.js"></script>
