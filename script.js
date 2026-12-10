@@ -155,11 +155,13 @@
     });
   });
 
-  // Native accessible image preview. Arrow keys stay within the originating gallery.
+  // Accessible archive gallery preview with smooth zoom and previous/next controls.
   const dialog = document.querySelector(".lightbox");
   const previewImage = dialog?.querySelector("img");
   const previewLabel = dialog?.querySelector("p");
-  const closePreview = dialog?.querySelector("button");
+  const closePreview = dialog?.querySelector(".lightbox-close");
+  const prevPreview = dialog?.querySelector(".lightbox-prev");
+  const nextPreview = dialog?.querySelector(".lightbox-next");
   let previewItems = [];
   let previewIndex = -1;
   let previewTrigger = null;
@@ -171,20 +173,28 @@
     previewIndex = index;
     const archivePreview = Boolean(item.closest("#archive .archive-grid"));
     dialog.classList.toggle("archive-fullscreen", archivePreview);
-    if (archivePreview && closePreview) { closePreview.textContent = "×"; closePreview.setAttribute("aria-label", "Close artwork preview"); }
-    else if (closePreview) { closePreview.textContent = "Close ×"; closePreview.setAttribute("aria-label", "Close preview"); }
+    previewImage.classList.remove("is-changing");
+    void previewImage.offsetWidth;
     previewImage.src = image.currentSrc || image.src;
     previewImage.alt = image.alt;
+    previewImage.classList.add("is-changing");
     if (previewLabel) previewLabel.textContent = image.alt + " — " + (index + 1) + " of " + previewItems.length;
+    [prevPreview, nextPreview].forEach(button => {
+      if (button) button.hidden = previewItems.length < 2;
+    });
     if (!dialog.open) {
       dialog.showModal();
       closePreview?.focus();
     }
   };
+  const stepPreview = direction => {
+    if (previewItems.length < 2) return;
+    showPreview((previewIndex + direction + previewItems.length) % previewItems.length);
+  };
   imageOpeners.forEach(item => {
     const open = () => {
       const gallery = item.closest(".project-grid, .identity-gallery, .self-brand, .archive-grid") || item.parentElement;
-      previewItems = Array.from(gallery?.querySelectorAll(".image-open") || [item]).filter(figure=>!figure.hidden&&!figure.classList.contains("is-hidden"));
+      previewItems = Array.from(gallery?.querySelectorAll(".image-open") || [item]).filter(figure => !figure.hidden && !figure.classList.contains("is-hidden"));
       previewTrigger = item;
       showPreview(Math.max(0, previewItems.indexOf(item)));
     };
@@ -200,18 +210,20 @@
     });
   });
   closePreview?.addEventListener("click", () => dialog.close());
+  prevPreview?.addEventListener("click", () => stepPreview(-1));
+  nextPreview?.addEventListener("click", () => stepPreview(1));
   dialog?.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
   dialog?.addEventListener("keydown", event => {
-    if (previewItems.length < 2) return;
     if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-      event.preventDefault(); showPreview((previewIndex + 1) % previewItems.length);
+      event.preventDefault(); stepPreview(1);
     }
     if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-      event.preventDefault(); showPreview((previewIndex - 1 + previewItems.length) % previewItems.length);
+      event.preventDefault(); stepPreview(-1);
     }
   });
   dialog?.addEventListener("close", () => {
     dialog.classList.remove("archive-fullscreen");
+    previewImage?.classList.remove("is-changing");
     previewTrigger?.focus();
     previewItems = []; previewIndex = -1; previewTrigger = null;
   });
