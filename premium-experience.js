@@ -59,13 +59,6 @@
     viewer.classList.add('collector-view');
     const edition = document.createElement('span'); edition.className = 'collector-edition';
     edition.textContent = 'MASSYNE / THE COLLECTION'; viewer.prepend(edition);
-    ['Previous','Next'].forEach((label,i) => {
-      const button = document.createElement('button');
-      button.type = 'button'; button.className = 'collector-nav collector-' + (i ? 'next' : 'prev');
-      button.textContent = i ? '→' : '←'; button.setAttribute('aria-label', label + ' artwork');
-      button.onclick = () => viewer.dispatchEvent(new KeyboardEvent('keydown', {key:i ? 'ArrowRight' : 'ArrowLeft', bubbles:true}));
-      viewer.append(button);
-    });
   }
 
   // A replayable original-mark to metal reveal uses the existing comparison.
