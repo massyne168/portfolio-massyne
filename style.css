@@ -174,7 +174,24 @@ footer a:last-child{color:var(--red-bright)}
     padding:14px 14px 50px !important;
   }
 }
-.lightbox button{position:absolute;right:0;top:0;border:0;background:var(--red);color:white;cursor:pointer;padding:11px 16px;font:500 .66rem var(--mono);text-transform:uppercase}
+.lightbox .lightbox-close{position:absolute;z-index:3;right:12px;top:12px;width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffffff38;border-radius:50%;background:#17171ddd;color:white;cursor:pointer;padding:0;font:400 1.65rem/1 var(--body);transition:background .25s,transform .25s}
+.lightbox .lightbox-close:hover{background:var(--red);transform:rotate(90deg)}
+.lightbox .lightbox-nav{position:absolute;z-index:3;top:50%;width:46px;height:46px;display:grid;place-items:center;transform:translateY(-50%);border:1px solid #ffffff38;border-radius:50%;background:#17171ddd;color:#fff;cursor:pointer;padding:0;font:400 1.45rem/1 var(--body);transition:background .25s,scale .25s}
+.lightbox .lightbox-nav:hover{background:var(--red);scale:1.08}
+.lightbox .lightbox-prev{left:12px}
+.lightbox .lightbox-next{right:12px}
+.lightbox .lightbox-nav[hidden]{display:none}
+.lightbox img.is-changing{animation:lightbox-image-in .48s cubic-bezier(.2,.75,.25,1) both}
+@keyframes lightbox-image-in{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+.lightbox[open]{animation:lightbox-dialog-in .42s cubic-bezier(.2,.75,.25,1) both}
+@keyframes lightbox-dialog-in{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:550px){
+  .lightbox.archive-fullscreen{width:92vw !important;max-width:92vw !important;height:76dvh !important;max-height:76dvh !important;padding:14px 12px 48px !important}
+  .lightbox .lightbox-nav{width:38px;height:38px}
+  .lightbox .lightbox-prev{left:7px}
+  .lightbox .lightbox-next{right:7px}
+  .lightbox .lightbox-close{right:8px;top:8px;width:36px;height:36px}
+}
 .lightbox p{position:absolute;bottom:0;left:15px;font:500 .65rem var(--mono);text-transform:uppercase;color:var(--muted)}
 .reveal-pending{opacity:0;transform:translateY(23px)}
 .reveal-visible{opacity:1;transform:translateY(0);transition:opacity .7s ease,transform .7s cubic-bezier(.18,.74,.28,1)}
