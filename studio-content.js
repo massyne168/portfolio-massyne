@@ -1602,6 +1602,22 @@ window.MASSYNE_STUDIO_CONTENT = {
       "direction": "",
       "details": [],
       "staticPage": false
+    },
+    {
+      "slug": "eternal-silence",
+      "title": "ETERNAL SILENCE",
+      "category": "Selected work",
+      "year": "2026",
+      "image": "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/studio-uploads/2026/12/f35e2043-54c4-4de4-8b7c-c0729a56d15c-design-workscdd.jpg",
+      "preview": "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/studio-uploads/2026/12/f35e2043-54c4-4de4-8b7c-c0729a56d15c-design-workscdd.jpg",
+      "focus": "",
+      "summary": "A silent guardian, a timeless bloom, reminding us that true strength lies in calmness, not in noise",
+      "number": "35",
+      "gallery": [],
+      "concept": "A silent guardian, a timeless bloom, reminding us that true strength lies in calmness, not in noise",
+      "direction": "",
+      "details": [],
+      "staticPage": false
     }
   ],
   "removedProjects": []
