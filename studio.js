@@ -508,6 +508,7 @@
             ${profileInput("whatsapp", "WhatsApp URL", site.whatsapp || "", "", "url")}
             ${profileInput("instagram", "Instagram URL", site.instagram || "", "", "url")}
             ${profileInput("behance", "Behance URL", site.behance || "", "", "url")}
+            ${profileInput("gumroad", "Gumroad URL", site.gumroad || "", "", "url")}
             ${profileInput("portrait", "Portrait image path", site.portrait || "")}
             ${profileInput("resume", "Resume page", site.resume || "")}
             ${profileInput("portfolioPdf", "Portfolio PDF path", site.portfolioPdf || "")}
