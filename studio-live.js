@@ -67,6 +67,7 @@
     if (label?.nodeType === Node.TEXT_NODE) label.textContent = `${site.email} `;
   }
   setLink(document.querySelector(".contact-v2-button"), site.whatsapp);
+  setLink(document.querySelector("[data-social=\"gumroad\"]"), site.gumroad);
   document.querySelectorAll(".contact-links a").forEach(link => {
     const label = link.textContent.toLowerCase();
     if (label.includes("whatsapp")) setLink(link, site.whatsapp);
