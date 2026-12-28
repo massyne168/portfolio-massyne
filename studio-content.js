@@ -16,6 +16,7 @@ window.MASSYNE_STUDIO_CONTENT = {
     "whatsapp": "https://wa.me/212659377324",
     "instagram": "https://www.instagram.com/massyne_901/",
     "behance": "https://www.behance.net/massyne",
+    "gumroad": "https://massyne.gumroad.com",
     "resume": "resume.html",
     "portfolioPdf": "images/massyne-portfolio.pdf",
     "colors": {
@@ -1615,6 +1616,22 @@ window.MASSYNE_STUDIO_CONTENT = {
       "number": "35",
       "gallery": [],
       "concept": "A silent guardian, a timeless bloom, reminding us that true strength lies in calmness, not in noise",
+      "direction": "",
+      "details": [],
+      "staticPage": false
+    },
+    {
+      "slug": "zzzzzzzzzz",
+      "title": "ZZZZZZZZZZ",
+      "category": "Selected work",
+      "year": "2026",
+      "image": "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/studio-uploads/2026/12/b263117c-3807-4cf0-b39b-3c3f98ddf284-artwork-20.jpg",
+      "preview": "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/studio-uploads/2026/12/b263117c-3807-4cf0-b39b-3c3f98ddf284-artwork-20.jpg",
+      "focus": "",
+      "summary": "",
+      "number": "36",
+      "gallery": [],
+      "concept": "",
       "direction": "",
       "details": [],
       "staticPage": false

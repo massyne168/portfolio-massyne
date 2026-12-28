@@ -1063,5 +1063,21 @@ window.MASSYNE_PROJECTS = [
     "direction": "",
     "details": [],
     "staticPage": false
+  },
+  {
+    "slug": "zzzzzzzzzz",
+    "title": "ZZZZZZZZZZ",
+    "category": "Selected work",
+    "year": "2026",
+    "image": "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/studio-uploads/2026/12/b263117c-3807-4cf0-b39b-3c3f98ddf284-artwork-20.jpg",
+    "preview": "https://pub-c78e3daeef5841a99f5ce6ad0ebd9fdf.r2.dev/studio-uploads/2026/12/b263117c-3807-4cf0-b39b-3c3f98ddf284-artwork-20.jpg",
+    "focus": "",
+    "summary": "",
+    "number": "36",
+    "gallery": [],
+    "concept": "",
+    "direction": "",
+    "details": [],
+    "staticPage": false
   }
 ];
